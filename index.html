@@ -6,6 +6,7 @@
 <title>3D Araba Oyunu</title>
 <style>
   body { margin: 0; overflow: hidden; font-family: sans-serif; }
+  #kameraAdi { position: fixed; top: 84px; left: 16px; color: #fff; font-weight: bold; text-shadow: 0 1px 4px #000; }
   #hud { position: fixed; top: 12px; left: 16px; max-width: 38vw; white-space: pre-wrap; color: #fff; font-size: 22px; font-weight: bold; text-shadow: 0 1px 4px #000; }
   #bitti { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,.6); color: #fff; font-size: 28px; }
   button { font-size: 20px; padding: 10px 24px; cursor: pointer; }
@@ -26,7 +27,8 @@
   <button class="tus" data-tus="ArrowDown" style="right:calc(104px + env(safe-area-inset-right));bottom:24px">▼</button>
   <button class="tus" data-tus="ArrowUp" style="right:calc(16px + env(safe-area-inset-right));bottom:24px">▲</button>
 </div>
-<div id="panel"><button id="gece" title="Gece / gündüz (N)">🌙</button></div>
+<div id="panel"><button id="kamera" title="Kamera (C)">📷</button><button id="gece" title="Gece / gündüz (N)">🌙</button></div>
+<div id="kameraAdi"></div>
 <div id="bitti">
   <p id="sonuc"></p>
   <button id="tekrar">Yeniden Başla</button>
@@ -322,6 +324,62 @@ function renkSec(kod) {
 }
 renkSec(oku('renk', '#8a8f96'));
 
+// Kameralar. C tuşu veya 📷 düğmesi sırayla değiştirir
+const KAMERALAR = ['Normal', 'Yakın', 'Uzak', 'Direksiyon'];
+let kameraNo = Number(oku('kamera', 0)) % KAMERALAR.length || 0;
+
+// Direksiyon görünümü için basit kokpit
+const kokpit = new THREE.Group();
+function parcaEkle(geo, renk, x, y, z, ebeveyn = kokpit) {
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: renk, roughness: 0.8 }));
+  m.position.set(x, y, z);
+  ebeveyn.add(m);
+  return m;
+}
+parcaEkle(new THREE.BoxGeometry(5, 0.3, 0.3), 0x15171a, 0, 0.9, -0.75);          // gösterge paneli
+const kaput = parcaEkle(new THREE.BoxGeometry(1.7, 0.06, 1.2), 0x8a8f96, 0, 0.93, -1.5);
+kaput.rotation.x = -0.07;
+const direksiyon = new THREE.Group();
+direksiyon.position.set(-0.35, 1.0, -0.45);
+kokpit.add(direksiyon);
+parcaEkle(new THREE.TorusGeometry(0.22, 0.028, 12, 40), 0x222428, 0, 0, 0, direksiyon);
+parcaEkle(new THREE.BoxGeometry(0.43, 0.04, 0.025), 0x33363b, 0, 0, 0, direksiyon);
+parcaEkle(new THREE.BoxGeometry(0.04, 0.21, 0.025), 0x33363b, 0, -0.11, 0, direksiyon);
+parcaEkle(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 20), 0x44474d, 0, 0, 0, direksiyon).rotation.x = Math.PI / 2;
+parcaEkle(new THREE.BoxGeometry(0.025, 0.05, 0.035), 0xff2222, 0, 0.22, 0, direksiyon);
+scene.add(kokpit);
+
+function kameraGuncelle(dt) {
+  const x = oyuncu.position.x;
+  const icten = KAMERALAR[kameraNo] === 'Direksiyon';
+  kokpit.visible = icten;
+  for (const n of oyuncu.children) if (n.isMesh) n.visible = !icten;
+  if (icten) {
+    kokpit.position.x = x;
+    kaput.material.color.set(oku('renk', '#8a8f96'));
+    const yon = (tuslar.ArrowRight ? 1 : 0) - (tuslar.ArrowLeft ? 1 : 0);
+    direksiyon.rotation.z += (-yon * 1.4 - direksiyon.rotation.z) * Math.min(dt * 8, 1);
+    camera.position.set(x - 0.35, 1.45, 0.3);
+    camera.lookAt(x - 0.35, 1.2, -10);
+    return;
+  }
+  const [takip, y, z] = [[0.6, 5.5, 11], [0.9, 2.6, 6], [0.4, 9, 18]][kameraNo];
+  camera.position.set(x * takip, y, z);
+  camera.lookAt(x * takip, 1, -6);
+}
+
+let kameraYazisi;
+function kameraDegistir() {
+  kameraNo = (kameraNo + 1) % KAMERALAR.length;
+  yaz('kamera', kameraNo);
+  const kutucuk = document.getElementById('kameraAdi');
+  kutucuk.textContent = '📷 ' + KAMERALAR[kameraNo];
+  clearTimeout(kameraYazisi);
+  kameraYazisi = setTimeout(() => kutucuk.textContent = '', 1500);
+}
+document.getElementById('kamera').addEventListener('click', e => { e.currentTarget.blur(); kameraDegistir(); });
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'c' && !e.repeat) kameraDegistir(); });
+
 // Motor sesi (tarayıcı, bir tuşa basılmadan ses çalmaz). M: sesi aç/kapat
 const SES_SEVIYESI = 0.15;
 const VTEC_ESIGI = 0.55;     // en yüksek hızın %55'inde VTEC devreye girer
@@ -488,8 +546,7 @@ function dongu() {
   }
   stopGuncelle();
   sesGuncelle();
-  camera.position.set(oyuncu.position.x * 0.6, 5.5, 11);
-  camera.lookAt(oyuncu.position.x * 0.6, 1, -6);
+  kameraGuncelle(dt);
   renderer.render(scene, camera);
 }
 
