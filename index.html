@@ -2,16 +2,27 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>3D Araba Oyunu</title>
 <style>
   body { margin: 0; overflow: hidden; font-family: sans-serif; }
   #hud { position: fixed; top: 12px; left: 16px; color: #fff; font-size: 22px; font-weight: bold; text-shadow: 0 1px 4px #000; }
   #bitti { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,.6); color: #fff; font-size: 28px; }
   button { font-size: 20px; padding: 10px 24px; cursor: pointer; }
+  #dokunmatik { display: none; }
+  .tus { position: fixed; width: 72px; height: 72px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,.4); color: #fff; font-size: 28px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .tus.basili { background: rgba(255,255,255,.5); }
+  @media (pointer: coarse) { #dokunmatik { display: block; } body { touch-action: none; } }
 </style>
 </head>
 <body>
-<div id="hud">Yukarı ok: gaz</div>
+<div id="hud">Gaz: yukarı ok / ▲</div>
+<div id="dokunmatik">
+  <button class="tus" data-tus="ArrowLeft" style="left:calc(16px + env(safe-area-inset-left));bottom:24px">◀</button>
+  <button class="tus" data-tus="ArrowRight" style="left:calc(104px + env(safe-area-inset-left));bottom:24px">▶</button>
+  <button class="tus" data-tus="ArrowDown" style="right:calc(104px + env(safe-area-inset-right));bottom:24px">▼</button>
+  <button class="tus" data-tus="ArrowUp" style="right:calc(16px + env(safe-area-inset-right));bottom:24px">▲</button>
+</div>
 <div id="bitti">
   <p id="sonuc"></p>
   <button id="tekrar">Yeniden Başla</button>
@@ -377,6 +388,19 @@ function dongu() {
 
 basla();
 renderer.setAnimationLoop(dongu);
+
+// Dokunmatik kontroller: ekran düğmeleri klavye tuşu gibi davranır
+for (const d of document.querySelectorAll('.tus')) {
+  const bas = basili => {
+    d.classList.toggle('basili', basili);
+    dispatchEvent(new KeyboardEvent(basili ? 'keydown' : 'keyup', { key: d.dataset.tus }));
+  };
+  d.addEventListener('pointerdown', e => { e.preventDefault(); d.setPointerCapture(e.pointerId); bas(true); });
+  for (const olay of ['pointerup', 'pointercancel', 'lostpointercapture']) d.addEventListener(olay, () => bas(false));
+  d.addEventListener('contextmenu', e => e.preventDefault());
+}
+// Telefonlarda ses ancak parmak kaldırılınca başlatılabiliyor
+addEventListener('touchend', () => sesBaslat());
 </script>
 </body>
 </html>
