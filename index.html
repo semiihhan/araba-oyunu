@@ -215,7 +215,7 @@ document.getElementById('tekrar').addEventListener('click', e => {
 
 // Viraj ayarları
 const VIRAJ_KESKINLIK = 0.0012;  // virajların sertliği
-const SAVRULMA = 0.7;            // virajda dışa itilme gücü
+const SAVRULMA = 0;              // virajda dışa itilme gücü (0: araba şeridi takip eder)
 
 const viraj = { value: 0 };
 let virajHedef = 0, virajSure = 3;
@@ -516,9 +516,8 @@ function sesGuncelle() {
   const gaz = !!tuslar.ArrowUp && !bitti;
 
   // VTEC: eşik geçilince ses aniden tizleşir ve sertleşir
-  const onceki = vtecAcik;
-  vtecAcik = oran > (vtecAcik ? VTEC_ESIGI - 0.05 : VTEC_ESIGI);
-  if (vtecAcik && !onceki) patlama(0, 0.8);
+  // (Ani geçiş yok: ses eşik civarında yumuşakça tizleşir, kesilme/sıçrama olmaz)
+  const gecis = THREE.MathUtils.smoothstep(oran, VTEC_ESIGI - 0.1, VTEC_ESIGI + 0.1);
 
   // Gazı yüksek hızda bırakınca egzoz patlatır
   if (gazdaydi && !gaz && !bitti && oran > 0.35) {
@@ -526,12 +525,12 @@ function sesGuncelle() {
   }
   gazdaydi = gaz;
 
-  const frekans = vtecAcik ? 190 + (oran - VTEC_ESIGI) * 420 : 38 + oran * 160;
+  const frekans = (38 + oran * 160) * (1 - gecis) + (190 + (oran - VTEC_ESIGI) * 420) * gecis;
   [1, 0.5, 1.012].forEach((kat, i) =>
     motorlar[i].frequency.setTargetAtTime(frekans * kat, t, 0.03));
-  filtre.frequency.setTargetAtTime(vtecAcik ? 2200 + oran * 2000 : 350 + oran * 900, t, 0.03);
+  filtre.frequency.setTargetAtTime((350 + oran * 900) * (1 - gecis) + (2200 + oran * 2000) * gecis, t, 0.08);
   const seviye = bitti || sessiz ? 0 :
-    SES_SEVIYESI * (0.35 + 0.45 * oran + (vtecAcik ? 0.35 : 0)) * (gaz ? 1 : 0.65);
+    SES_SEVIYESI * (0.35 + 0.45 * oran + 0.35 * gecis) * (gaz ? 1 : 0.65);
   sesAyari.gain.setTargetAtTime(seviye, t, 0.05);
 }
 
