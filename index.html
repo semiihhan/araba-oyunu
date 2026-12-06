@@ -27,7 +27,7 @@
   <button class="tus" data-tus="ArrowDown" style="right:calc(104px + env(safe-area-inset-right));bottom:24px">▼</button>
   <button class="tus" data-tus="ArrowUp" style="right:calc(16px + env(safe-area-inset-right));bottom:24px">▲</button>
 </div>
-<div id="panel"><button id="kamera" title="Kamera (C)">📷</button><button id="gece" title="Gece / gündüz (N)">🌙</button></div>
+<div id="panel"><button id="kamera" title="Kamera (C)">📷</button><button id="gece" title="Gece / gündüz (N)">🌙</button><button id="muzikSec" title="Müzik seç">🎵</button><input type="file" id="muzikDosya" accept="audio/*" hidden></div>
 <div id="kameraAdi"></div>
 <div id="bitti">
   <p id="sonuc"></p>
@@ -534,9 +534,36 @@ function sesGuncelle() {
   sesAyari.gain.setTargetAtTime(seviye, t, 0.05);
 }
 
+// Arka plan müziği: dosyanın yanındaki muzik.mp3 çalınır; 🎵 düğmesiyle başka bir ses dosyası da seçilebilir
+const muzik = new Audio('muzik.mp3');
+muzik.loop = true;
+muzik.volume = 0.5;
+muzik.addEventListener('error', () => {
+  let m = document.getElementById('muzikHata');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'muzikHata';
+    m.style.cssText = 'position:fixed;left:16px;bottom:110px;z-index:9;max-width:70vw;color:#fff;background:rgba(160,0,0,.8);padding:8px 12px;border-radius:8px;font:14px sans-serif';
+    document.body.appendChild(m);
+  }
+  m.textContent = 'Müzik yüklenemedi: muzik.mp3 bulunamadı ya da açılamadı. Sağ üstteki 🎵 düğmesiyle dosyayı seç.';
+});
+muzik.addEventListener('playing', () => { const m = document.getElementById('muzikHata'); if (m) m.remove(); });
+function muzikBaslat() { if (muzik.paused) muzik.play().catch(() => {}); }
+addEventListener('keydown', muzikBaslat);
+addEventListener('pointerdown', muzikBaslat);
+addEventListener('touchend', muzikBaslat);
+document.getElementById('muzikSec').addEventListener('click', e => { e.target.blur(); document.getElementById('muzikDosya').click(); });
+document.getElementById('muzikDosya').addEventListener('change', e => {
+  const dosya = e.target.files[0];
+  if (!dosya) return;
+  muzik.src = URL.createObjectURL(dosya);
+  muzik.play().catch(() => {});
+});
+
 addEventListener('keydown', e => {
   sesBaslat();
-  if (e.key.toLowerCase() === 'm' && !e.repeat) sessiz = !sessiz;
+  if (e.key.toLowerCase() === 'm' && !e.repeat) { sessiz = !sessiz; muzik.muted = sessiz; }
 });
 
 const saat = new THREE.Clock();
