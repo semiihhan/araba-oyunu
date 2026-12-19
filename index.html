@@ -3913,12 +3913,25 @@ En iyi: `+ Math.max(mD, Math.floor(Fz))
                 fv.remove(fv.children[0]);
             }
 
-            // Boyutu otomatik ayarla (tam araba boyutu: 4.5)
+            // Gerçek boyutu ve ölçeği konsola yaz
             const box = new Box3().setFromObject(yeniModel);
             const size = new Vector3();
             box.getSize(size);
-            const olcek = 4.5 / Math.max(size.x, size.y, size.z);
+            console.log('📏 Ferrari Orijinal Boyut:', size.x, size.y, size.z);
+
+            // Eğer Box3 çok büyük bir şey döndürürse diye güvenli ölçek
+            const maxBoy = Math.max(size.x, size.y, size.z);
+            const olcek = maxBoy > 0 ? (4.5 / maxBoy) : 1;
+            console.log('🔍 Uygulanan ölçek:', olcek);
             yeniModel.scale.set(olcek, olcek, olcek);
+
+            // Materyalleri çift taraflı yap (içi dışına dönük yüzeyler görünsün)
+            yeniModel.traverse((child) => {
+                if (child.isMesh && child.material) {
+                    child.material.side = 2; // THREE.DoubleSide
+                    child.frustumCulled = false;
+                }
+            });
 
             // Arabayı ortala ve yere oturt
             const yeniBox = new Box3().setFromObject(yeniModel);
@@ -3927,8 +3940,6 @@ En iyi: `+ Math.max(mD, Math.floor(Fz))
             yeniModel.position.x -= center.x;
             yeniModel.position.y -= yeniBox.min.y;
             yeniModel.position.z -= center.z;
-
-            // Yön ayarı
             yeniModel.rotation.y = Math.PI;
 
             // Ferrari'yi ekle ve görünür yap
@@ -3937,12 +3948,14 @@ En iyi: `+ Math.max(mD, Math.floor(Fz))
             console.log('🏎️ Ferrari eklendi!');
         }, undefined, (err) => {
             console.error('❌ GLB YÜKLENEMEDİ:', err);
-            fv.visible = true; // Hata olursa en azından eski araba kaybolmasın
+            fv.visible = true;
         });
     } catch (e) {
         console.error('GLTFLoader yüklenemedi:', e);
+        fv.visible = true;
     }
 })();
+
 
 
 
