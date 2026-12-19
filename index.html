@@ -3903,23 +3903,26 @@ En iyi: `+ Math.max(mD, Math.floor(Fz))
 
 		glbLoader.load('modeller/yeni_araba.glb', (gltf) => {
     console.log('✅ GLB YÜKLENDİ!', gltf);
-const yeniModel = gltf.scene;
+    const yeniModel = gltf.scene;
 
-            // Boyut ve yön ayarı
-            yeniModel.scale.set(1, 1, 1);
-            yeniModel.rotation.y = Math.PI;
-            yeniModel.position.y = 0;
+    // Eski arabanın içindeki her şeyi gizle
+    while (fv.children.length > 0) {
+        fv.children[0].visible = false;
+        fv.remove(fv.children[0]);
+    }
 
-            // Eski kutu araba parçalarını gizle
-            fv.traverse((o) => {
-                if (o.isMesh) o.visible = false;
-            });
+    // Boyut ve yön ayarı (gerekirse sayılarla oynarız)
+    yeniModel.scale.set(1, 1, 1);
+    yeniModel.rotation.y = Math.PI;
+    yeniModel.position.set(0, 0, 0);
 
-            // Yeni GLB modeli arabanın içine ekle
-            fv.add(yeniModel);
-        }, undefined, (err) => {
-            console.error('GLB yükleme hatası:', err);
-        });
+    // Yeni GLB modeli arabanın yerine koy
+    fv.add(yeniModel);
+    console.log('🚗 Yeni model fv içine eklendi! Çocuk sayısı:', fv.children.length);
+}, undefined, (err) => {
+    console.error('❌ GLB YÜKLENEMEDİ:', err);
+});
+
     } catch (e) {
         console.error('GLTFLoader yüklenemedi:', e);
     }
