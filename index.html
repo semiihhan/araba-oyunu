@@ -124,7 +124,8 @@
     #panel button.secili {
       box-shadow: 0 0 0 3px #ffd400;
     }
-  </style>
+  </style><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js">
+  </script>
 </head>
 
 <body>
@@ -3886,6 +3887,27 @@ En iyi: `+ Math.max(mD, Math.floor(Fz))
         } YQ(), VQ(), LQ(z),hayaletleriGuncelle(), AP.render(av, Dz)
 }Online.sunucu = 'wss://araba-oyunu-mema.onrender.com'; Online.kaynak = () => ({ x: fv.position.x, v: Pv, s: Fz, olu: ez }); Online.onBasla = () => Vt();
 
+// Yeni GLB araba modelini yükle
+const glbLoader = new THREE.GLTFLoader();
+glbLoader.load('modeller/yeni_araba.glb', (gltf) => {
+    const yeniModel = gltf.scene;
+
+    // Boyut ve yön ayarı (küçük/büyük veya ters çıkarsa buradan oynarız)
+    yeniModel.scale.set(1, 1, 1);
+    yeniModel.rotation.y = Math.PI;
+    yeniModel.position.y = 0;
+
+    // Eski araba parçalarını gizle (kutular görünmesin)
+    fv.traverse((o) => {
+        if (o.isMesh) o.visible = false;
+    });
+
+    // Yeni GLB modeli arabanın içine ekle
+    fv.add(yeniModel);
+}, undefined, (err) => {
+    console.error('GLB yükleme hatası:', err);
+});
+
 		const hayaletler = new Map();
 function hayaletleriGuncelle() {
   for (const p of Online.rakipler()) {
@@ -3969,4 +3991,4 @@ Vt(); AP.setAnimationLoop(FQ); for (let z of document.querySelectorAll(".tus")) 
   </script>
 </body>
 
-</html>
+</html>	
