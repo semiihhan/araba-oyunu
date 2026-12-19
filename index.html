@@ -3899,45 +3899,50 @@ En iyi: `+ Math.max(mD, Math.floor(Fz))
 (async () => {
     try {
         const { GLTFLoader } = await import('https://unpkg.com/three@0.158.0/examples/jsm/loaders/GLTFLoader.js');
+        const { Box3, Vector3 } = await import('https://unpkg.com/three@0.158.0/build/three.module.js');
         const glbLoader = new GLTFLoader();
-fv.visible = false;
-		glbLoader.load('modeller/ferrari.glb', (gltf) => {
-    console.log('✅ GLB YÜKLENDİ!', gltf);
-    const yeniModel = gltf.scene;
 
-    // Eski arabanın içindeki her şeyi gizle
-    while (fv.children.length > 0) {
-        fv.children[0].visible = false;
-        fv.remove(fv.children[0]);
+        fv.visible = false;
+        glbLoader.load('modeller/ferrari.glb', (gltf) => {
+            console.log('✅ GLB YÜKLENDİ!', gltf);
+            const yeniModel = gltf.scene;
+
+            // Eski arabayı sil
+            while (fv.children.length > 0) {
+                fv.children[0].visible = false;
+                fv.remove(fv.children[0]);
+            }
+
+            // Boyutu otomatik ayarla (tam araba boyutu: 4.5)
+            const box = new Box3().setFromObject(yeniModel);
+            const size = new Vector3();
+            box.getSize(size);
+            const olcek = 4.5 / Math.max(size.x, size.y, size.z);
+            yeniModel.scale.set(olcek, olcek, olcek);
+
+            // Arabayı ortala ve yere oturt
+            const yeniBox = new Box3().setFromObject(yeniModel);
+            const center = new Vector3();
+            yeniBox.getCenter(center);
+            yeniModel.position.x -= center.x;
+            yeniModel.position.y -= yeniBox.min.y;
+            yeniModel.position.z -= center.z;
+
+            // Yön ayarı
+            yeniModel.rotation.y = Math.PI;
+
+            // Ferrari'yi ekle ve görünür yap
+            fv.add(yeniModel);
+            fv.visible = true;
+            console.log('🏎️ Ferrari eklendi!');
+        }, undefined, (err) => {
+            console.error('❌ GLB YÜKLENEMEDİ:', err);
+            fv.visible = true; // Hata olursa en azından eski araba kaybolmasın
+        });
+    } catch (e) {
+        console.error('GLTFLoader yüklenemedi:', e);
     }
-// Otomatik boyutlandırma ve ortalama (Box3)
-const box = new THREE.Box3().setFromObject(yeniModel);
-const size = new THREE.Vector3();
-box.getSize(size);
-console.log('📏 Ferrari orijinal boyut:', size.x.toFixed(2), size.y.toFixed(2), size.z.toFixed(2));
-
-const maxBoy = Math.max(size.x, size.y, size.z);
-const olcek = 4.5 / maxBoy; // Arabanın uzunluğunu tam 4.5 birim (yol genişliğine uygun) yapar
-yeniModel.scale.set(olcek, olcek, olcek);
-
-// Arabayı tam merkezleyip tekerlekleri yere oturt
-const yeniBox = new THREE.Box3().setFromObject(yeniModel);
-const center = new THREE.Vector3();
-yeniBox.getCenter(center);
-yeniModel.position.x -= center.x;
-yeniModel.position.y -= yeniBox.min.y;
-yeniModel.position.z -= center.z;
-
-// Yön ayarı (ters bakarsa Math.PI yerine 0 yaparsın)
-yeniModel.rotation.y = Math.PI;
-
-    // Yeni GLB modeli arabanın yerine koy
-    fv.add(yeniModel);
-	fv.visible = true;
-    console.log('🚗 Yeni model fv içine eklendi! Çocuk sayısı:', fv.children.length);
-}, undefined, (err) => {
-    console.error('❌ GLB YÜKLENEMEDİ:', err);
-});
+})();
 
     } catch (e) {
         console.error('GLTFLoader yüklenemedi:', e);
