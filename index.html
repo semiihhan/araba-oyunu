@@ -124,8 +124,7 @@
     #panel button.secili {
       box-shadow: 0 0 0 3px #ffd400;
     }
-  </style><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js">
-  </script>
+  </style>
 </head>
 
 <body>
@@ -3888,25 +3887,32 @@ En iyi: `+ Math.max(mD, Math.floor(Fz))
 }Online.sunucu = 'wss://araba-oyunu-mema.onrender.com'; Online.kaynak = () => ({ x: fv.position.x, v: Pv, s: Fz, olu: ez }); Online.onBasla = () => Vt();
 
 // Yeni GLB araba modelini yükle
-const glbLoader = new THREE.GLTFLoader();
-glbLoader.load('modeller/yeni_araba.glb', (gltf) => {
-    const yeniModel = gltf.scene;
+(async () => {
+    try {
+        const { GLTFLoader } = await import('https://unpkg.com/three@0.158.0/examples/jsm/loaders/GLTFLoader.js');
+        const glbLoader = new GLTFLoader();
+        glbLoader.load('modeller/yeni_araba.glb', (gltf) => {
+            const yeniModel = gltf.scene;
 
-    // Boyut ve yön ayarı (küçük/büyük veya ters çıkarsa buradan oynarız)
-    yeniModel.scale.set(1, 1, 1);
-    yeniModel.rotation.y = Math.PI;
-    yeniModel.position.y = 0;
+            // Boyut ve yön ayarı
+            yeniModel.scale.set(1, 1, 1);
+            yeniModel.rotation.y = Math.PI;
+            yeniModel.position.y = 0;
 
-    // Eski araba parçalarını gizle (kutular görünmesin)
-    fv.traverse((o) => {
-        if (o.isMesh) o.visible = false;
-    });
+            // Eski kutu araba parçalarını gizle
+            fv.traverse((o) => {
+                if (o.isMesh) o.visible = false;
+            });
 
-    // Yeni GLB modeli arabanın içine ekle
-    fv.add(yeniModel);
-}, undefined, (err) => {
-    console.error('GLB yükleme hatası:', err);
-});
+            // Yeni GLB modeli arabanın içine ekle
+            fv.add(yeniModel);
+        }, undefined, (err) => {
+            console.error('GLB yükleme hatası:', err);
+        });
+    } catch (e) {
+        console.error('GLTFLoader yüklenemedi:', e);
+    }
+})();
 
 		const hayaletler = new Map();
 function hayaletleriGuncelle() {
