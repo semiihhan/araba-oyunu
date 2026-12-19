@@ -3923,7 +3923,8 @@ En iyi: `+ Math.max(mD, Math.floor(Fz))
             const maxBoy = Math.max(size.x, size.y, size.z);
             const olcek = maxBoy > 0 ? (4.5 / maxBoy) : 1;
             console.log('🔍 Uygulanan ölçek:', olcek);
-            yeniModel.scale.set(olcek, olcek, olcek);
+            yeniModel.scale.set(1, 1, 1);
+
 
             // Materyalleri çift taraflı yap (içi dışına dönük yüzeyler görünsün)
             yeniModel.traverse((child) => {
@@ -3938,7 +3939,8 @@ En iyi: `+ Math.max(mD, Math.floor(Fz))
             const center = new Vector3();
             yeniBox.getCenter(center);
             yeniModel.position.x -= center.x;
-            yeniModel.position.y -= yeniBox.min.y;
+            yeniModel.position.set(0, 1.5, 0);
+
             yeniModel.position.z -= center.z;
             yeniModel.rotation.y = Math.PI;
 
