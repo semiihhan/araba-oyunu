@@ -3900,8 +3900,8 @@ En iyi: `+ Math.max(mD, Math.floor(Fz))
     try {
         const { GLTFLoader } = await import('https://unpkg.com/three@0.158.0/examples/jsm/loaders/GLTFLoader.js');
         const glbLoader = new GLTFLoader();
-
-		glbLoader.load('modeller/yeni_araba.glb', (gltf) => {
+fv.visible = false;
+		glbLoader.load('modeller/ferrari.glb', (gltf) => {
     console.log('✅ GLB YÜKLENDİ!', gltf);
     const yeniModel = gltf.scene;
 
@@ -3918,6 +3918,7 @@ En iyi: `+ Math.max(mD, Math.floor(Fz))
 
     // Yeni GLB modeli arabanın yerine koy
     fv.add(yeniModel);
+	fv.visible = true;
     console.log('🚗 Yeni model fv içine eklendi! Çocuk sayısı:', fv.children.length);
 }, undefined, (err) => {
     console.error('❌ GLB YÜKLENEMEDİ:', err);
