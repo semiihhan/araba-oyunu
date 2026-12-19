@@ -3900,8 +3900,10 @@ En iyi: `+ Math.max(mD, Math.floor(Fz))
     try {
         const { GLTFLoader } = await import('https://unpkg.com/three@0.158.0/examples/jsm/loaders/GLTFLoader.js');
         const glbLoader = new GLTFLoader();
-        glbLoader.load('modeller/yeni_araba.glb', (gltf) => {
-            const yeniModel = gltf.scene;
+
+		glbLoader.load('modeller/yeni_araba.glb', (gltf) => {
+    console.log('✅ GLB YÜKLENDİ!', gltf);
+const yeniModel = gltf.scene;
 
             // Boyut ve yön ayarı
             yeniModel.scale.set(1, 1, 1);
