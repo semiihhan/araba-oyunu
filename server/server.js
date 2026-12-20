@@ -21,12 +21,14 @@ function odaKodu() {
     if (!rooms.has(k)) return k;
   }
 }
+const temizArac = s => (/^[a-z0-9_-]{1,24}$/i.test(String(s)) ? String(s) : 'scirocco');
+const temizRenk = s => (/^#[0-9a-f]{6}$/i.test(String(s)) ? String(s) : '');
 const gonder = (ws, obj) => { if (ws.readyState === 1) ws.send(JSON.stringify(obj)); };
 const odayaYay = (oda, obj, haric) => {
   const s = JSON.stringify(obj);
   for (const o of oda.oyuncular.values()) if (o.ws !== haric && o.ws.readyState === 1) o.ws.send(s);
 };
-const liste = oda => [...oda.oyuncular.values()].map(o => ({ id: o.id, ad: o.ad, host: o.id === oda.host }));
+const liste = oda => [...oda.oyuncular.values()].map(o => ({ id: o.id, ad: o.ad, host: o.id === oda.host, arac: o.arac, renk: o.renk }));
 
 function odaDurumuYay(oda) {
   odayaYay(oda, { t: 'oda', kod: oda.kod, durum: oda.durum, oyuncular: liste(oda) });
@@ -48,7 +50,7 @@ function odadanCik(ws) {
   const oda = rooms.get(ws.kod);
   if (!oda) return;
   oda.oyuncular.delete(ws.id);
-  if (oda.oyuncular.size === 0) { rooms.delete(oda.kod); return; }
+  if (oda.oyuncular.size === 0) { rooms.delete(oda.kod); ws.kod = null; return; }
   if (oda.host === ws.id) oda.host = oda.oyuncular.keys().next().value; // host düştüyse sıradaki devralır
   odayaYay(oda, { t: 'ayrildi', id: ws.id });
   odaDurumuYay(oda);
@@ -76,7 +78,7 @@ wss.on('connection', ws => {
         const yeni = { kod, host: ws.id, oyuncular: new Map(), durum: 'bekle', seed: 0 };
         rooms.set(kod, yeni);
         ws.kod = kod;
-        yeni.oyuncular.set(ws.id, { id: ws.id, ws, ad: String(m.ad || 'Oyuncu').slice(0, 14), skor: 0, canli: false });
+        yeni.oyuncular.set(ws.id, { id: ws.id, ws, ad: String(m.ad || 'Oyuncu').slice(0, 14), skor: 0, canli: false, arac: temizArac(m.arac), renk: temizRenk(m.renk) });
         odaDurumuYay(yeni);
         break;
       }
@@ -88,7 +90,7 @@ wss.on('connection', ws => {
         if (hedef.durum === 'oyun') return gonder(ws, { t: 'hata', mesaj: 'Bu odada yarış başladı, bitmesini bekle.' });
         if (hedef.oyuncular.size >= MAX_OYUNCU) return gonder(ws, { t: 'hata', mesaj: 'Oda dolu (en fazla ' + MAX_OYUNCU + ' kişi).' });
         ws.kod = kod;
-        hedef.oyuncular.set(ws.id, { id: ws.id, ws, ad: String(m.ad || 'Oyuncu').slice(0, 14), skor: 0, canli: false });
+        hedef.oyuncular.set(ws.id, { id: ws.id, ws, ad: String(m.ad || 'Oyuncu').slice(0, 14), skor: 0, canli: false, arac: temizArac(m.arac), renk: temizRenk(m.renk) });
         odaDurumuYay(hedef);
         break;
       }
@@ -119,6 +121,14 @@ wss.on('connection', ws => {
         o.skor = Number(m.s) || o.skor;
         odayaYay(oda, { t: 'oldu', id: ws.id, s: Math.floor(o.skor) }, ws);
         sonucKontrol(oda);
+        break;
+      }
+      case 'arac': { // lobide araba/renk değişti
+        if (!oda || oda.durum === 'oyun') return;
+        const o = oda.oyuncular.get(ws.id);
+        if (!o) return;
+        o.arac = temizArac(m.arac); o.renk = temizRenk(m.renk);
+        odaDurumuYay(oda);
         break;
       }
       case 'cik': odadanCik(ws); break;

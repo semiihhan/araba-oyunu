@@ -1,0 +1,11 @@
+YENI ARABA EKLEMEK
+1) araba.glb dosyani modeller klasorune koy (ornek: modeller/lambo.glb)
+2) araclar.json dosyasini ac, ferrari satirinin altina virgulle bir satir ekle:
+   { "id": "lambo", "ad": "Lamborghini", "dosya": "modeller/lambo.glb" }
+   Araba ters bakiyorsa:  "donus": 0   (varsayilan 180)
+   Cok buyuk/kucukse:     "boy": 4.5
+3) GitHub'a yukle (Commit + Sync). Oyunda baslangic ekraninda secilebilir.
+NOT: id kucuk harf/rakam olmali. Herkesin (online) araclar.json dosyasi ayni olmali.
+
+SUNUCU (Render): sunucu klasorundeki server.js degisti, Render'a da yeniden yukle.
+BILGISAYARDA ACMAK: BASLAT.bat (Mac: BASLAT.command). muzik.mp3'u index.html'in yanina koy.

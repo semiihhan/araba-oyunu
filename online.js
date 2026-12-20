@@ -17,6 +17,7 @@
     kaynak: null,          // () => ({ x, v, s, olu })
     onBasla: null,         // geri sayım bitince çağrılır
     onBitis: null,         // (sira) yarış bitince
+    secim: { arac: 'scirocco', renk: '' }, // oyun burayı doldurur: seçilen araba ve renk
     bekliyor: false,       // lobi / geri sayım
     odada: false,          // bir odadayız (lobi, yarış veya sonuç)
     yarista: false,        // yarış sürüyor
@@ -24,7 +25,7 @@
     oyuncular: new Map(),  // id -> { id, ad, x, d, gx, gd, s, canli }
     rakipler() {
       const benimD = this._d, r = [];
-      for (const p of this.oyuncular.values()) if (p.id !== this.id) r.push({ id: p.id, ad: p.ad, x: p.gx, rel: p.gd - benimD, canli: p.canli, s: p.s });
+      for (const p of this.oyuncular.values()) if (p.id !== this.id) r.push({ id: p.id, ad: p.ad, x: p.gx, rel: p.gd - benimD, canli: p.canli, s: p.s, arac: p.arac, renk: p.renk });
       return r;
     },
     _d: 0,
@@ -37,7 +38,7 @@
 
   // ---------- Arayüz ----------
   const stil = $('style', { textContent: `
-    #olBtn{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:15;font-size:15px;padding:6px 14px;border-radius:18px;border:2px solid #fff;background:rgba(0,0,0,.45);color:#fff}
+    #olBtn{position:fixed;right:12px;top:96px;z-index:15;font-size:15px;padding:6px 14px;border-radius:18px;border:2px solid #fff;background:rgba(0,0,0,.45);color:#fff}
     #olKatman{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);color:#fff;font-family:sans-serif}
     #olKutu{width:min(92vw,380px);background:#1b1f2a;border:2px solid #fff3;border-radius:14px;padding:18px;text-align:center}
     #olKutu h2{margin:0 0 12px;font-size:22px}
@@ -72,9 +73,9 @@
       const ad = $('input', { placeholder: 'Adın', maxLength: 14, value: oku('olAd') });
       const kod = $('input', { placeholder: 'Oda kodu', maxLength: 4, style: 'text-transform:uppercase' });
       kutu.append($('h2', { textContent: '🏁 Online Yarış' }), ad,
-        $('button', { textContent: 'Oda Kur', onclick: () => { kaydet('olAd', ad.value); gonder({ t: 'olustur', ad: ad.value }, true); } }),
+        $('button', { textContent: 'Oda Kur', onclick: () => { kaydet('olAd', ad.value); gonder({ t: 'olustur', ad: ad.value, arac: O.secim.arac, renk: O.secim.renk }, true); } }),
         $('div', { className: 'kucuk', textContent: '— veya arkadaşının kodu ile —' }), kod,
-        $('button', { className: 'ikinci', textContent: 'Odaya Katıl', onclick: () => { kaydet('olAd', ad.value); gonder({ t: 'katil', ad: ad.value, kod: kod.value }, true); } }),
+        $('button', { className: 'ikinci', textContent: 'Odaya Katıl', onclick: () => { kaydet('olAd', ad.value); gonder({ t: 'katil', ad: ad.value, kod: kod.value, arac: O.secim.arac, renk: O.secim.renk }, true); } }),
         h, $('button', { className: 'ikinci', textContent: 'Kapat', onclick: kapat }));
       return;
     }
@@ -120,6 +121,7 @@
     skor.style.display = 'none'; say.style.display = 'none';
     if (O._tohum) { Math.random = O._tohum; O._tohum = null; }
   }
+  O.aracGonder = () => gonder({ t: 'arac', arac: O.secim.arac, renk: O.secim.renk }); // lobide araba değişince
   function cik() { gonder({ t: 'cik' }); sifirla(); hataMesaji = ''; ciz(); }
 
   // ---------- Sunucu mesajları ----------
@@ -131,7 +133,7 @@
         O.odada = true; O.kod = m.kod; hataMesaji = '';
         for (const o of m.oyuncular) {
           if (!O.oyuncular.has(o.id)) O.oyuncular.set(o.id, { id: o.id, ad: o.ad, x: 0, d: 0, gx: 0, gd: 0, s: 0, canli: false });
-          O.oyuncular.get(o.id).host = o.host;
+          { const pl = O.oyuncular.get(o.id); pl.host = o.host; pl.arac = o.arac; pl.renk = o.renk; }
         }
         for (const id of [...O.oyuncular.keys()]) if (!m.oyuncular.some(o => o.id === id)) O.oyuncular.delete(id);
         O.host = !!(O.oyuncular.get(O.id) || {}).host;
