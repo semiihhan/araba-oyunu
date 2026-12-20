@@ -4160,6 +4160,12 @@ async function aracSec(id) {
     const t = aracTanim(id);
     window.__kok = k.grup.userData.kokpitPos || (t && t.kokpit && t.kokpit.x !== undefined ? t.kokpit : null);
     window.__direksiyon = k.grup.userData.direksiyon || null;
+	if (id === 'ferrari') {
+    console.log(
+        "Ferrari direksiyon kontrolü:",
+        window.__direksiyon
+    );
+}
     window.__camlar = k.grup.userData.camlar || [];
     window.__dEksen = k.grup.userData.eksen || null;
     window.__kokYok = id !== 'scirocco' && !window.__kok;
