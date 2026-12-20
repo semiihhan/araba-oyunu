@@ -1,5 +1,5 @@
 [
   { "id": "scirocco", "ad": "VW Scirocco" },
   { "id": "ferrari", "ad": "Ferrari F430", "dosya": "modeller/ferrari.glb", "profil": "f430", "trafik": true, "kokpit": { "x": -0.36, "y": 0.92, "z": 0.2 } },
-  { "id": "amg", "ad": "Mercedes AMG GT", "dosya": "modeller/amg.glb", "trafik": true }
+  { "id": "amg", "ad": "Mercedes AMG GT", "dosya": "modeller/amg.glb", "trafik": true, "direksiyon": { "ad": "steering wheel" }, "kokpit": { "direksiyondan": [0, 0.17, 0.42] } }
 ]

@@ -1,12 +1,29 @@
-YENI ARABA EKLEMEK
-1) araba.glb dosyani modeller klasorune koy (ornek: modeller/lambo.glb)
-2) araclar.json dosyasini ac, ferrari satirinin altina virgulle bir satir ekle:
-   { "id": "lambo", "ad": "Lamborghini", "dosya": "modeller/lambo.glb" }
-   Araba ters bakiyorsa:  "donus": 0   (varsayilan 180)
-   Cok buyuk/kucukse:     "boy": 4.5
-3) GitHub'a yukle (Commit + Sync). Oyunda baslangic ekraninda secilebilir.
-TRAFIKTE GORUNMESI icin satira  "trafik": true  ekle. Trafik arabalari trafik:true olanlardan rastgele secilir, renkleri de rastgele olur.
-NOT: id kucuk harf/rakam olmali. Herkesin (online) araclar.json dosyasi ayni olmali.
+YENI ARABA EKLEMEK (adim adim)
 
-SUNUCU (Render): sunucu klasorundeki server.js degisti, Render'a da yeniden yukle.
-BILGISAYARDA ACMAK: BASLAT.bat (Mac: BASLAT.command). muzik.mp3'u index.html'in yanina koy.
+1) Arabayi indir.  Sketchfab / Poly Pizza gibi sitelerde "glTF / GLB" formatini sec.
+   - .glb ise: dogrudan 2. adima gec.
+   - .fbx / .obj / .blend ise ya da dosya 20 MB'dan buyukse: dosyayi GitHub'daki "ham" klasorune
+     koy (Commit + Sync) ve Claude'a "ham klasorune ... ekledim" yaz. O cevirir/kucultur.
+
+2) .glb dosyasini "modeller" klasorune koy.  Ad kucuk harf, bosluksuz olsun. Ornek: modeller/lambo.glb
+
+3) araclar.json dosyasini VS Code'da ac. Son satirin sonuna VIRGUL koy, altina su satiri ekle:
+
+   { "id": "lambo", "ad": "Lamborghini", "dosya": "modeller/lambo.glb" }
+
+   Ek ayarlar (hepsi istege bagli):
+   "trafik": true      -> bu araba trafikte de gorunsun
+   "donus": 0          -> araba ters bakiyorsa (varsayilan 180; 0, 90, 270 dene)
+   "boy": 4.5          -> cok buyuk/kucukse boyu (varsayilan Scirocco boyu)
+
+4) Kaydet (Ctrl+S). Sol 3. ikon -> mesaj yaz -> Commit -> Sync Changes.
+5) 1-2 dk sonra oyunu yenile (telefonda gizli sekme). Baslangic ekraninda ok tuslariyla secilir.
+
+IPUCLARI
+- id her arabada farkli olmali; sadece harf, rakam, - ve _ kullan.
+- Online oynayanlarin hepsinde ayni araclar.json olmali (ayni siteden acinca olur).
+- Araba siyah veya renksiz gorunurse Claude'a yaz: modele ozel renk ayari gerekir.
+- Direksiyon kamerasi / donen direksiyon icin Claude'a yaz, modele ozel ayar yapilir.
+
+BILGISAYARDA ACMAK: BASLAT.bat (Mac: BASLAT.command). muzik.mp3 index.html'in yanina.
+SUNUCU (Render): sunucu/server.js degisti, Render'a da yeniden yukle.
