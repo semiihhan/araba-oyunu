@@ -5,6 +5,7 @@ YENI ARABA EKLEMEK
    Araba ters bakiyorsa:  "donus": 0   (varsayilan 180)
    Cok buyuk/kucukse:     "boy": 4.5
 3) GitHub'a yukle (Commit + Sync). Oyunda baslangic ekraninda secilebilir.
+TRAFIKTE GORUNMESI icin satira  "trafik": true  ekle. Trafik arabalari trafik:true olanlardan rastgele secilir, renkleri de rastgele olur.
 NOT: id kucuk harf/rakam olmali. Herkesin (online) araclar.json dosyasi ayni olmali.
 
 SUNUCU (Render): sunucu klasorundeki server.js degisti, Render'a da yeniden yukle.
