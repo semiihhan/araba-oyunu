@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 
-<head>
+<head>	
   <meta charset="UTF-8">
   <meta name="viewport"
     content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -128,8 +128,8 @@
   <script type="importmap">
 {
   "imports": {
-    "three": "https://unpkg.com/three@0.158.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.158.0/examples/jsm/"
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
   }
 }
 </script>
@@ -3895,70 +3895,177 @@ En iyi: `+ Math.max(mD, Math.floor(Fz))
         } YQ(), VQ(), LQ(z),hayaletleriGuncelle(), AP.render(av, Dz)
 }Online.sunucu = 'wss://araba-oyunu-mema.onrender.com'; Online.kaynak = () => ({ x: fv.position.x, v: Pv, s: Fz, olu: ez }); Online.onBasla = () => Vt();
 
-// Yeni GLB araba modelini yükle
+// ===== Ferrari / GLB araba yükleyici (düzeltilmiş) =====
+// Not: Araba dosyası modeller/<ad>.glb yolundan okunur. Varsayılan: ferrari. İstersen index.html?arac=ferrari gibi seçebilirsin.
 (async () => {
+    const THREE_CDN = 'https://unpkg.com/three@0.160.0/';
+    const hataGoster = (mesaj) => {
+        console.error(mesaj);
+        let m = document.getElementById('aracHata');
+        if (!m) {
+            m = document.createElement('div');
+            m.id = 'aracHata';
+            m.style.cssText = 'position:fixed;left:16px;bottom:110px;z-index:9;max-width:70vw;color:#fff;background:rgba(160,0,0,.85);padding:8px 12px;border-radius:8px;font:14px sans-serif';
+            document.body.appendChild(m);
+            setTimeout(() => m.remove(), 8000);
+        }
+        m.textContent = mesaj;
+    };
     try {
-        const { GLTFLoader } = await import('https://unpkg.com/three@0.158.0/examples/jsm/loaders/GLTFLoader.js');
-        const { Box3, Vector3 } = await import('https://unpkg.com/three@0.158.0/build/three.module.js');
-        const glbLoader = new GLTFLoader();
+        const aracAdi = (new URLSearchParams(location.search).get('arac') || 'ferrari').replace(/[^a-z0-9_-]/gi, '') || 'ferrari';
+        const modelYolu = 'modeller/' + aracAdi + '.glb';
+        const [{ GLTFLoader }, { DRACOLoader }, { Box3, Vector3, Mesh, MeshStandardMaterial, BufferAttribute }, BGU] = await Promise.all([
+            import(THREE_CDN + 'examples/jsm/loaders/GLTFLoader.js'),
+            import(THREE_CDN + 'examples/jsm/loaders/DRACOLoader.js'),
+            import(THREE_CDN + 'build/three.module.js'),
+            import(THREE_CDN + 'examples/jsm/utils/BufferGeometryUtils.js')
+        ]);
+        const loader = new GLTFLoader();
+        // Ferrari.glb Draco ile sıkıştırılmış olabilir: DRACOLoader olmadan yüklenmez ve araba hiç görünmez.
+        const draco = new DRACOLoader();
+        draco.setDecoderPath(THREE_CDN + 'examples/jsm/libs/draco/gltf/');
+        loader.setDRACOLoader(draco);
+        try {
+            const { MeshoptDecoder } = await import(THREE_CDN + 'examples/jsm/libs/meshopt_decoder.module.js');
+            loader.setMeshoptDecoder(MeshoptDecoder);
+        } catch (e) { /* meshopt şart değil */ }
 
-        fv.visible = false;
-        glbLoader.load('modeller/ferrari.glb', (gltf) => {
-            console.log('✅ GLB YÜKLENDİ!', gltf);
-            const yeniModel = gltf.scene;
+        loader.load(modelYolu, (gltf) => {
+            const yeni = gltf.scene;
 
-            // Eski arabayı sil
-            while (fv.children.length > 0) {
-                fv.children[0].visible = false;
-                fv.remove(fv.children[0]);
-            }
+            // Eski arabanın ölçüsünü al: yeni araba aynı boyda ve aynı yere otursun
+            const eskiBox = new Box3().setFromObject(fv);
+            const eskiBoyut = new Vector3();
+            eskiBox.getSize(eskiBoyut);
+            const hedefUzunluk = eskiBoyut.z > 0.5 ? eskiBoyut.z : 4.2;
+            const hedefTaban = isFinite(eskiBox.min.y) ? eskiBox.min.y : 0;
 
-            // Gerçek boyutu ve ölçeği konsola yaz
-            const box = new Box3().setFromObject(yeniModel);
-            const size = new Vector3();
-            box.getSize(size);
-            console.log('📏 Ferrari Orijinal Boyut:', size.x, size.y, size.z);
+            // Ölçek: modelin en uzun yatay kenarı hedef uzunluğa gelsin
+            const kutu = new Box3().setFromObject(yeni);
+            const boyut = new Vector3();
+            kutu.getSize(boyut);
+            const uzun = Math.max(boyut.x, boyut.z);
+            if (!(uzun > 0)) throw new Error('Model boş görünüyor (boyut 0)');
+            const olcek = hedefUzunluk / uzun;
+            yeni.scale.setScalar(olcek);
 
-            // Eğer Box3 çok büyük bir şey döndürürse diye güvenli ölçek
-            const maxBoy = Math.max(size.x, size.y, size.z);
-            const olcek = maxBoy > 0 ? (4.5 / maxBoy) : 1;
-            console.log('🔍 Uygulanan ölçek:', olcek);
-            yeniModel.scale.set(1, 1, 1);
+            // Ölçekten sonra tekrar ölç; ortala (x,z) ve tekerlekleri yere oturt (y)
+            yeni.updateMatrixWorld(true);
+            const kutu2 = new Box3().setFromObject(yeni);
+            const merkez = new Vector3();
+            kutu2.getCenter(merkez);
+            yeni.position.set(-merkez.x, hedefTaban - kutu2.min.y, -merkez.z);
 
+            // Yön: oyunda araba -Z'ye gider. Ferrari.glb'nin burnu +Z'ye bakar, o yüzden 180 derece çevir.
+            const sarmal = new fv.constructor();
+            sarmal.add(yeni);
+            sarmal.rotation.y = Math.PI;
 
-            // Materyalleri çift taraflı yap (içi dışına dönük yüzeyler görünsün)
-            yeniModel.traverse((child) => {
-                if (child.isMesh && child.material) {
-                    child.material.side = 2; // THREE.DoubleSide
-                    child.frustumCulled = false;
-                }
+            // ---- Malzemeler ----
+            const malzemeNo = (m) => { const a = gltf.parser.associations.get(m); return a && a.materials !== undefined ? a.materials : -1; };
+            const mats = new Set();
+            yeni.traverse((c) => { if (c.isMesh) for (const m of (Array.isArray(c.material) ? c.material : [c.material])) mats.add(m); });
+            // Bazı GLB dosyalarında (senin Ferrari gibi) tüm malzemeler "fallback" siyah gelir: renkleri parça numarasına göre biz veririz
+            const hepsiSiyah = mats.size > 0 && [...mats].every(m => !m.map && m.color && m.color.r + m.color.g + m.color.b === 0);
+            const BOYA_NO = 3; // F430 gövde boyası
+            const PROFIL = {
+                0: { color: 0x10171e, roughness: .15, metalness: .5 },                       // arka cam / yan camlar
+                13: { color: 0x10171e, roughness: .1, metalness: .5 },                       // ön cam
+                2: { color: 0xe6eeff, emissive: 0x6c7a99, roughness: .2, metalness: .2 },    // farlar
+                4: { color: 0xb00000, emissive: 0xff0000, emissiveIntensity: .7, roughness: .3 }, // stop lambaları
+                8: { color: 0x8a8d92, roughness: .35, metalness: .6 },                       // krom / detaylar
+                17: { color: 0xb5b8bd, roughness: .3, metalness: .6 },
+            };
+            const hamBoya = '#8a8f96';
+            const yeniMalzeme = (no) => {
+                if (no === BOYA_NO) return new MeshStandardMaterial({ color: hamBoya, roughness: .35, metalness: .3 });
+                return new MeshStandardMaterial(Object.assign({ color: 0x1b1b1b, roughness: .6, metalness: .1 }, PROFIL[no] || {}));
+            };
+            const boyaMat = [];
+            const haritam = new Map();
+            yeni.traverse((c) => {
+                if (!c.isMesh) return;
+                c.frustumCulled = false;
+                c.castShadow = true;
+                const dizi = Array.isArray(c.material) ? c.material : [c.material];
+                const sonuc = dizi.map((m) => {
+                    if (hepsiSiyah) {
+                        const no = malzemeNo(m);
+                        if (!haritam.has(no)) { const y = yeniMalzeme(no); haritam.set(no, y); if (no === BOYA_NO) boyaMat.push(y); }
+                        return haritam.get(no);
+                    }
+                    // Normal GLB: oyunda ortam yansıması yok, tam metal siyah görünür -> yumuşat
+                    if (m.metalness !== undefined) m.metalness = Math.min(m.metalness, 0.35);
+                    if (m.roughness !== undefined) m.roughness = Math.max(m.roughness, 0.35);
+                    if ('clearcoat' in m) m.clearcoat = 0;
+                    if (m.name && /body|paint|gövde/i.test(m.name) && !boyaMat.includes(m)) boyaMat.push(m);
+                    return m;
+                });
+                c.material = Array.isArray(c.material) ? sonuc : sonuc[0];
             });
+            for (const m of new Set([...haritam.values(), ...mats])) { try { m.onBeforeCompile = _9; m.needsUpdate = true; } catch (e) { } }
 
-            // Arabayı ortala ve yere oturt
-            const yeniBox = new Box3().setFromObject(yeniModel);
-            const center = new Vector3();
-            yeniBox.getCenter(center);
-            yeniModel.position.x -= center.x;
-            yeniModel.position.set(0, 1.5, 0);
+            // ---- Parça birleştirme: yüzlerce mesh yerine malzeme başına tek mesh (telefonda akıcılık) ----
+            let final = sarmal;
+            try {
+                sarmal.updateMatrixWorld(true);
+                const gruplar = new Map();
+                let birlesemez = false;
+                yeni.traverse((c) => {
+                    if (!c.isMesh) return;
+                    if (Array.isArray(c.material)) { birlesemez = true; return; }
+                    if (!gruplar.has(c.material)) gruplar.set(c.material, []);
+                    gruplar.get(c.material).push(c);
+                });
+                if (!birlesemez && gruplar.size) {
+                    const bitmis = new fv.constructor();
+                    for (const [mat, liste] of gruplar) {
+                        let geos = liste.map((c) => {
+                            const g = c.geometry.clone();
+                            // Sıkıştırılmış (interleaved) veriyi düz diziye çevir: birleştirme bunu istiyor
+                            for (const ad of ['position', 'normal']) {
+                                const at = g.attributes[ad];
+                                if (at && at.isInterleavedBufferAttribute) {
+                                    const arr = new Float32Array(at.count * at.itemSize);
+                                    for (let i = 0; i < at.count; i++) for (let k = 0; k < at.itemSize; k++) arr[i * at.itemSize + k] = [at.getX(i), at.getY(i), at.getZ(i), at.getW ? at.getW(i) : 0][k];
+                                    g.setAttribute(ad, new BufferAttribute(arr, at.itemSize));
+                                }
+                            }
+                            for (const ad of Object.keys(g.attributes)) if (ad !== 'position' && ad !== 'normal') g.deleteAttribute(ad);
+                            g.morphAttributes = {}; g.clearGroups();
+                            g.applyMatrix4(c.matrixWorld);
+                            if (!g.attributes.normal) g.computeVertexNormals();
+                            return g;
+                        });
+                        if (geos.some(g => !g.index) && geos.some(g => g.index)) geos = geos.map(g => g.index ? g.toNonIndexed() : g);
+                        const birlesik = BGU.mergeGeometries(geos, false);
+                        if (!birlesik) throw new Error('birlestirilemedi');
+                        const mesh = new Mesh(birlesik, mat);
+                        mesh.frustumCulled = false; mesh.castShadow = true;
+                        bitmis.add(mesh);
+                    }
+                    final = bitmis;
+                }
+            } catch (e) { console.warn('Parça birleştirme atlandı:', e); final = sarmal; }
 
-            yeniModel.position.z -= center.z;
-            yeniModel.rotation.y = Math.PI;
-
-            // Ferrari'yi ekle ve görünür yap
-            fv.add(yeniModel);
+            while (fv.children.length > 0) fv.remove(fv.children[0]);
+            fv.add(final);
             fv.visible = true;
-            console.log('🏎️ Ferrari eklendi!');
+
+            // Gövde rengi düğmeleri artık bu arabayı boyasın
+            const boya = (hex) => { for (const m of boyaMat) m.color.set(hex); };
+            for (const b of document.querySelectorAll('#panel button[data-renk]')) b.addEventListener('click', () => boya(b.dataset.renk));
+            const secili = document.querySelector('#panel button.secili');
+            if (secili && boyaMat.length) boya(secili.dataset.renk);
+            console.log('🏎️ ' + aracAdi + ' yüklendi. orijinal boyut:', boyut.x.toFixed(2), boyut.y.toFixed(2), boyut.z.toFixed(2), 'ölçek:', olcek.toFixed(4), 'boya malzemesi:', boyaMat.length);
         }, undefined, (err) => {
-            console.error('❌ GLB YÜKLENEMEDİ:', err);
-            fv.visible = true;
+            hataGoster('Araba modeli yüklenemedi: ' + modelYolu + ' (dosya yerinde mi? sunucudan mı açtın?)');
+            console.error(err);
         });
     } catch (e) {
-        console.error('GLTFLoader yüklenemedi:', e);
-        fv.visible = true;
+        hataGoster('Araba modeli yüklenemedi: ' + (e && e.message ? e.message : e));
     }
 })();
-
-
 
 
 		const hayaletler = new Map();
