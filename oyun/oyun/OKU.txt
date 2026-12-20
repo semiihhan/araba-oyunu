@@ -1,0 +1,4 @@
+BILGISAYARDA ACMAK: BASLAT.bat dosyasina cift tikla (Mac: BASLAT.command). Tarayici acilir.
+Python kurulu olmali (python.org).
+muzik.mp3 dosyani bu klasore koy (index.html ile ayni yere).
+INTERNET SITENE YUKLEMEK: bu klasorun icindekilerin hepsini (modeller klasoru dahil) siteye yukle.
