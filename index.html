@@ -3979,6 +3979,22 @@ async function glbYukle(t) {
     const { Box3, Vector3, Mesh, MeshStandardMaterial, BufferAttribute, BGU, loader } = cdnThree;
     const gltf = await new Promise((ok, hata) => loader.load(t.dosya, ok, undefined, hata));
     const yeni = gltf.scene;
+	    // Audi RS8 altındaki beyaz zemin/kareyi gizle
+    yeni.traverse((child) => {
+        if (child.isMesh) {
+            const isim = (child.name || '').toLowerCase();
+            if (isim.includes('plane') || isim.includes('floor') || isim.includes('ground') || isim.includes('shadow') || isim.includes('base')) {
+                child.visible = false;
+            }
+            const pBox = new Box3().setFromObject(child);
+            const pSize = new Vector3();
+            pBox.getSize(pSize);
+            if (pSize.y < 0.1 && (pSize.x > 2 || pSize.z > 2)) {
+                child.visible = false;
+            }
+        }
+    });
+
 	// FERRARI DIREKSIYON PARCASINI BUL
 
 if (t.id === 'ferrari') {
