@@ -4075,6 +4075,25 @@ async function glbYukle(t) {
         let olmaz = false;
         const norm = (n) => String(n || '').replace(/[\s_]+/g, ' ').trim().toLowerCase(); // three.js adlardaki boşlukları _ yapar
         const dirAd = t.direksiyon && t.direksiyon.ad;
+		if (t.id === 'ferrari') {
+    const isimler = new Set();
+
+    yeni.traverse((parca) => {
+        if (parca.name) {
+            isimler.add(parca.name);
+        }
+    });
+
+    console.log(
+        "Ferrari direksiyon ayarı:",
+        t.direksiyon
+    );
+
+    console.log(
+        "Ferrari model parçaları:",
+        [...isimler]
+    );
+}
         const dirMesh = [];
         yeni.traverse((c) => {
             if (!c.isMesh) return;
