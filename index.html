@@ -4067,6 +4067,11 @@ async function glbYukle(t) {
                     for (const ad of Object.keys(g.attributes)) if (ad !== 'position' && ad !== 'normal') g.deleteAttribute(ad);
                     g.morphAttributes = {}; g.clearGroups();
                     g.applyMatrix4(c.matrixWorld);
+                    // Negatif ölçekli parçalarda (ayna) yüzlerin yönü ters döner: düzelt
+                    if (c.matrixWorld.determinant() < 0) {
+                        if (g.index) { const a = g.index.array; for (let i = 0; i + 2 < a.length; i += 3) { const t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t; } }
+                        else for (const ad of ['position', 'normal']) { const at = g.attributes[ad]; if (!at) continue; for (let i = 0; i + 2 < at.count; i += 3) for (let k = 0; k < at.itemSize; k++) { const t = at.array[(i + 1) * at.itemSize + k]; at.array[(i + 1) * at.itemSize + k] = at.array[(i + 2) * at.itemSize + k]; at.array[(i + 2) * at.itemSize + k] = t; } }
+                    }
                     if (!g.attributes.normal) g.computeVertexNormals();
                     return g;
                 });
