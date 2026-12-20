@@ -3979,6 +3979,28 @@ async function glbYukle(t) {
     const { Box3, Vector3, Mesh, MeshStandardMaterial, BufferAttribute, BGU, loader } = cdnThree;
     const gltf = await new Promise((ok, hata) => loader.load(t.dosya, ok, undefined, hata));
     const yeni = gltf.scene;
+	// FERRARI DIREKSIYON PARCASINI BUL
+
+if (t.id === 'ferrari') {
+
+    const parcalar = [];
+
+    yeni.traverse((nesne) => {
+
+        if (nesne.isMesh) {
+
+            parcalar.push({
+                ad: nesne.name,
+                ustParca: nesne.parent?.name || ""
+            });
+
+        }
+
+    });
+
+    console.table(parcalar);
+
+}
 
     // ölçek + ortalama + yere oturtma
     const kutu = new Box3().setFromObject(yeni);
@@ -4175,6 +4197,31 @@ async function aracSec(id) {
     if (token !== seciliToken) return;
     for (const c of [...fv.children]) if (c.userData && c.userData.arac) fv.remove(c);
     fv.add(k.grup);
+	// ARABALARA OZEL FAR AYARLARI
+
+if (id === 'ferrari') {
+
+    // Ferrari far konumlari
+    UQ[0].position.set(-0.55, 0.65, -2.0);
+    UQ[1].position.set(0.55, 0.65, -2.0);
+
+    // Farlar ileriye ve hafif asagiya baksin
+    UQ[0].target.position.set(-0.55, -0.3, -16);
+    UQ[1].target.position.set(0.55, -0.3, -16);
+
+} else {
+
+    // Diger araclar
+    UQ[0].position.set(-0.6, 0.75, -2.2);
+    UQ[1].position.set(0.6, 0.75, -2.2);
+
+    UQ[0].target.position.set(-0.6, -0.3, -16);
+    UQ[1].target.position.set(0.6, -0.3, -16);
+}
+
+// Far hedeflerinin yeni konumlarini uygula
+UQ[0].target.updateMatrixWorld();
+UQ[1].target.updateMatrixWorld();	
     seciliId = id; seciliBoya = k.boya;
     const t = aracTanim(id);
     window.__kok = k.grup.userData.kokpitPos || (t && t.kokpit && t.kokpit.x !== undefined ? t.kokpit : null);
