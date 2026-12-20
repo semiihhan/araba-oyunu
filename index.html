@@ -4197,40 +4197,37 @@ async function aracSec(id) {
     if (token !== seciliToken) return;
     for (const c of [...fv.children]) if (c.userData && c.userData.arac) fv.remove(c);
     fv.add(k.grup);
-	// ARABALARA OZEL FAR AYARLARI
+	// ARACA OZEL FAR AYARI
+if (id !== 'scirocco') {
 
-if (id === 'ferrari') {
-
-    // Ferrari far konumlari
     UQ[0].position.set(-0.55, 0.65, -2.0);
     UQ[1].position.set(0.55, 0.65, -2.0);
 
-    // Farlar ileriye ve hafif asagiya baksin
-    UQ[0].target.position.set(-0.55, -0.3, -16);
-    UQ[1].target.position.set(0.55, -0.3, -16);
+    // Isiklari duz ileri yonlendir
+    UQ[0].target.position.set(-0.55, -0.8, -18);
+    UQ[1].target.position.set(0.55, -0.8, -18);
+
+    // Isigin yayilmasini yumusat
+    UQ.forEach(far => {
+        far.angle = 0.28;
+        far.penumbra = 0.8;
+        far.target.updateMatrixWorld();
+    });
 
 } else {
 
-    // Diger araclar
+    // Scirocco'nun orijinal ayarlari
     UQ[0].position.set(-0.6, 0.75, -2.2);
     UQ[1].position.set(0.6, 0.75, -2.2);
 
-    UQ[0].target.position.set(-0.6, -0.3, -16);
-    UQ[1].target.position.set(0.6, -0.3, -16);
-}
+    UQ[0].target.position.set(-1.08, 0, -20);
+    UQ[1].target.position.set(1.08, 0, -20);
 
-// Far hedeflerinin yeni konumlarini uygula
-UQ[0].target.updateMatrixWorld();
-UQ[1].target.updateMatrixWorld();	
-    seciliId = id; seciliBoya = k.boya;
-    const t = aracTanim(id);
-    window.__kok = k.grup.userData.kokpitPos || (t && t.kokpit && t.kokpit.x !== undefined ? t.kokpit : null);
-    window.__direksiyon = k.grup.userData.direksiyon || null;
-	if (id === 'ferrari') {
-    console.log(
-        "Ferrari direksiyon kontrolü:",
-        window.__direksiyon
-    );
+    UQ.forEach(far => {
+        far.angle = 0.42;
+        far.penumbra = 0.6;
+        far.target.updateMatrixWorld();
+    });
 }
     window.__camlar = k.grup.userData.camlar || [];
     window.__dEksen = k.grup.userData.eksen || null;
