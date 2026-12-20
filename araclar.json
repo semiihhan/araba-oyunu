@@ -1,8 +1,7 @@
 [
-  {
-    "id": "scirocco",
-    "ad": "VW Scirocco"
-  },
+  
+   { "id": "scirocco", "ad": "VW Scirocco", "trafik": true },
+  
   {
     "id": "ferrari",
     "ad": "Ferrari F430",
@@ -38,7 +37,7 @@
     "id": "audi",
     "ad": "Audi RS8",
     "dosya": "modeller/audi.glb",
-    "trafik": false,
+    "trafik": true,
     "kokpit": {
       "x": -0.36,
       "y": 0.92,
