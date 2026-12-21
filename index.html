@@ -3979,44 +3979,24 @@ async function glbYukle(t) {
     const { Box3, Vector3, Mesh, MeshStandardMaterial, BufferAttribute, BGU, loader } = cdnThree;
     const gltf = await new Promise((ok, hata) => loader.load(t.dosya, ok, undefined, hata));
     const yeni = gltf.scene;
-	    // Audi RS8 altındaki beyaz zemin/kareyi gizle
-    yeni.traverse((child) => {
-        if (child.isMesh) {
-            const isim = (child.name || '').toLowerCase();
-            if (isim.includes('plane') || isim.includes('floor') || isim.includes('ground') || isim.includes('shadow') || isim.includes('base')) {
-                child.visible = false;
-            }
-            const pBox = new Box3().setFromObject(child);
-            const pSize = new Vector3();
-            pBox.getSize(pSize);
-            if (pSize.y < 0.1 && (pSize.x > 2 || pSize.z > 2)) {
-                child.visible = false;
-            }
+
+    // Bazı modellerde altta dev bir zemin/gölge plakası olur: boyutu bozar. Yassı ve modelden büyük parçaları sil.
+    yeni.updateMatrixWorld(true);
+    {
+        const meshler = [];
+        yeni.traverse((c) => { if (c.isMesh) { const b = new Box3().setFromObject(c); const sz = new Vector3(); b.getSize(sz); meshler.push({ c, b, sz }); } });
+        const sil = [];
+        for (const m of meshler) {
+            const yatay = Math.max(m.sz.x, m.sz.z);
+            if (!(m.sz.y < 0.02 * yatay)) continue;
+            const digerleri = new Box3();
+            for (const o of meshler) if (o !== m) digerleri.union(o.b);
+            const ds = new Vector3(); digerleri.getSize(ds);
+            if (yatay > 1.5 * Math.max(ds.x, ds.z) || /plane|floor|ground|shadow|backdrop|zemin/i.test(m.c.name || '')) sil.push(m.c);
         }
-    });
-
-	// FERRARI DIREKSIYON PARCASINI BUL
-
-if (t.id === 'ferrari') {
-
-    const parcalar = [];
-
-    yeni.traverse((nesne) => {
-
-        if (nesne.isMesh) {
-
-            parcalar.push({
-                ad: nesne.name,
-                ustParca: nesne.parent?.name || ""
-            });
-
-        }
-
-    });
-
-    console.table(parcalar);
-
-}
+        for (const c of sil) if (c.parent) c.parent.remove(c);
+        if (sil.length) console.log('Zemin plakası silindi:', sil.length);
+    }
 
     // ölçek + ortalama + yere oturtma
     const kutu = new Box3().setFromObject(yeni);
@@ -4064,7 +4044,7 @@ if (t.id === 'ferrari') {
             if (m.roughness !== undefined) m.roughness = Math.max(m.roughness, 0.35);
             if ('clearcoat' in m) m.clearcoat = 0;
             if (m.name && /body|paint|gövde|govde/i.test(m.name) && !boyaMat.includes(m)) { m.userData.boya = true; boyaMat.push(m); }
-            if (m.name && /glass|cam$/i.test(m.name)) { m.transparent = true; m.opacity = 0.35; m.depthWrite = false; camMat.add(m); }
+            if (m.name && /glass|cam$/i.test(m.name)) { m.transparent = true; m.opacity = 0.35; m.depthWrite = false; if ('transmission' in m) m.transmission = 0; camMat.add(m); }
             return m;
         });
         c.material = Array.isArray(c.material) ? sonuc : sonuc[0];
@@ -4094,7 +4074,10 @@ if (t.id === 'ferrari') {
                 g.setAttribute(ad, new BufferAttribute(arr, at.itemSize));
             }
         }
-        for (const ad of Object.keys(g.attributes)) if (ad !== 'position' && ad !== 'normal') g.deleteAttribute(ad);
+        const mm = c.material;
+        const dokulu = !!(mm && (mm.map || mm.normalMap || mm.roughnessMap || mm.metalnessMap || mm.aoMap || mm.emissiveMap));
+        for (const ad of Object.keys(g.attributes)) if (ad !== 'position' && ad !== 'normal' && !(dokulu && ad === 'uv')) g.deleteAttribute(ad);
+        if (dokulu && !g.attributes.uv) g.setAttribute('uv', new BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
         g.morphAttributes = {}; g.clearGroups();
         g.applyMatrix4(c.matrixWorld);
         // Negatif ölçekli parçalarda (ayna) yüzlerin yönü ters döner: düzelt
@@ -4113,25 +4096,6 @@ if (t.id === 'ferrari') {
         let olmaz = false;
         const norm = (n) => String(n || '').replace(/[\s_]+/g, ' ').trim().toLowerCase(); // three.js adlardaki boşlukları _ yapar
         const dirAd = t.direksiyon && t.direksiyon.ad;
-		if (t.id === 'ferrari') {
-    const isimler = new Set();
-
-    yeni.traverse((parca) => {
-        if (parca.name) {
-            isimler.add(parca.name);
-        }
-    });
-
-    console.log(
-        "Ferrari direksiyon ayarı:",
-        t.direksiyon
-    );
-
-    console.log(
-        "Ferrari model parçaları:",
-        [...isimler]
-    );
-}
         const dirMesh = [];
         yeni.traverse((c) => {
             if (!c.isMesh) return;
@@ -4175,6 +4139,13 @@ if (t.id === 'ferrari') {
             son = bitmis;
         }
     } catch (e) { console.warn('Parça birleştirme atlandı:', e); son = sarmal; }
+    // far konumu: arabanın ölçüsüne göre
+    try {
+        son.updateMatrixWorld(true);
+        const kf = new Box3().setFromObject(son), sf = new Vector3();
+        kf.getSize(sf);
+        son.userData.far = { x: sf.x * 0.3, y: Math.max(sf.y * 0.45, 0.5), z: kf.min.z + 0.15 };
+    } catch (e) { }
     son.userData.arac = t.id;
     if (t.kokpit) son.userData.kokpit = true;
     return { grup: son, boya: boyaMat };
@@ -4213,42 +4184,20 @@ async function aracSec(id) {
     if (token !== seciliToken) return;
     for (const c of [...fv.children]) if (c.userData && c.userData.arac) fv.remove(c);
     fv.add(k.grup);
-	// ARACA OZEL FAR AYARI
-if (id !== 'scirocco') {
-
-    UQ[0].position.set(-0.55, 0.65, -2.0);
-    UQ[1].position.set(0.55, 0.65, -2.0);
-
-    // Isiklari duz ileri yonlendir
-    UQ[0].target.position.set(-0.55, -0.8, -18);
-    UQ[1].target.position.set(0.55, -0.8, -18);
-
-    // Isigin yayilmasini yumusat
-    UQ.forEach(far => {
-        far.angle = 0.28;
-        far.penumbra = 0.8;
-        far.target.updateMatrixWorld();
-    });
-
-} else {
-
-    // Scirocco'nun orijinal ayarlari
-    UQ[0].position.set(-0.6, 0.75, -2.2);
-    UQ[1].position.set(0.6, 0.75, -2.2);
-
-    UQ[0].target.position.set(-1.08, 0, -20);
-    UQ[1].target.position.set(1.08, 0, -20);
-
-    UQ.forEach(far => {
-        far.angle = 0.42;
-        far.penumbra = 0.6;
-        far.target.updateMatrixWorld();
-    });
-}
+    seciliId = id; seciliBoya = k.boya;
+    const t = aracTanim(id);
+    window.__kok = k.grup.userData.kokpitPos || (t && t.kokpit && t.kokpit.x !== undefined ? t.kokpit : null);
+    window.__direksiyon = k.grup.userData.direksiyon || null;
     window.__camlar = k.grup.userData.camlar || [];
     window.__dEksen = k.grup.userData.eksen || null;
     window.__kokYok = id !== 'scirocco' && !window.__kok;
     if (window.__kokYok && TT[Wz] === 'Direksiyon') Wz = 0;
+    const f = k.grup.userData.far;
+    UQ.forEach((l, i) => {
+        const yon = i ? 1 : -1;
+        if (id === 'scirocco' || !f) { l.position.set(yon * .6, .75, -2.2); l.target.position.set(yon * 1.08, 0, -20); }
+        else { l.position.set(yon * f.x, f.y, f.z); l.target.position.set(yon * f.x * 1.8, 0, -20); }
+    });
     renkUygula(secimRenk());
     Online.secim = { arac: id, renk: secimRenk() };
     aracKaydet('secilenArac', id);
