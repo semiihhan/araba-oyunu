@@ -1,0 +1,2 @@
+{ "name": "arac-ekle", "version": "1.0.0", "type": "module", "private": true,
+  "dependencies": { "@gltf-transform/core": "^4.0.0", "@gltf-transform/extensions": "^4.0.0", "@gltf-transform/functions": "^4.0.0", "draco3dgltf": "^1.5.7", "meshoptimizer": "^0.22.0", "sharp": "^0.33.0" } }

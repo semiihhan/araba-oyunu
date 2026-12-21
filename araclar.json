@@ -1,6 +1,73 @@
 [
-  { "id": "scirocco", "ad": "VW Scirocco", "trafik": true },
-  { "id": "ferrari", "ad": "Ferrari F430", "dosya": "modeller/ferrari.glb", "profil": "f430", "trafik": true, "kokpit": { "x": -0.36, "y": 0.92, "z": 0.2 } },
-  { "id": "amg", "ad": "Mercedes AMG GT", "dosya": "modeller/amg.glb", "trafik": true, "direksiyon": { "ad": "steering wheel" }, "kokpit": { "direksiyondan": [0, 0.17, 0.42] } },
-  { "id": "audi", "ad": "Audi RS8", "dosya": "modeller/audi.glb", "donus": -90, "trafik": true, "kokpit": { "x": -0.34, "y": 1.0, "z": 0.1 } }
+  {
+    "id": "scirocco",
+    "ad": "VW Scirocco",
+    "trafik": true
+  },
+  {
+    "id": "ferrari",
+    "ad": "Ferrari F430",
+    "dosya": "modeller/ferrari.glb",
+    "profil": "f430",
+    "trafik": true,
+    "kokpit": {
+      "x": -0.36,
+      "y": 0.92,
+      "z": 0.2
+    },
+    "direksiyonKure": {
+      "x": -0.36,
+      "y": 0.71,
+      "z": -0.3,
+      "r": 0.23
+    },
+    "direksiyon": {
+      "eksen": [
+        0,
+        0.45,
+        0.9
+      ]
+    }
+  },
+  {
+    "id": "amg",
+    "ad": "Mercedes AMG GT",
+    "dosya": "modeller/amg.glb",
+    "trafik": true,
+    "direksiyon": {
+      "ad": "steering wheel"
+    },
+    "kokpit": {
+      "direksiyondan": [
+        0,
+        0.17,
+        0.42
+      ]
+    }
+  },
+  {
+    "id": "audi",
+    "ad": "Audi RS8",
+    "dosya": "modeller/audi.glb",
+    "donus": -90,
+    "trafik": true,
+    "kokpit": {
+      "x": -0.34,
+      "y": 1.0,
+      "z": 0.1
+    },
+    "direksiyonKure": {
+      "x": -0.34,
+      "y": 0.645,
+      "z": -0.585,
+      "r": 0.27
+    },
+    "direksiyon": {
+      "eksen": [
+        0,
+        0.84,
+        0.54
+      ]
+    }
+  }
 ]

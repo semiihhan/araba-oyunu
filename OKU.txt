@@ -27,3 +27,20 @@ IPUCLARI
 
 BILGISAYARDA ACMAK: BASLAT.bat (Mac: BASLAT.command). muzik.mp3 index.html'in yanina.
 SUNUCU (Render): sunucu/server.js degisti, Render'a da yeniden yukle.
+
+=== OTOMATIK ARABA EKLEME ===
+1) Bilgisayarinda Node.js kurulu olmali (nodejs.org, LTS). Bir kere.
+2) Internetten .glb indir (Sketchfab > Download > glTF/GLB). FBX de denenir ama GLB daha guvenli.
+3) Dosyayi ARABA-EKLE.bat uzerine surukle birak (Mac: ARABA-EKLE.command).
+   Script zemini siler, dosyayi kucultur, modeller/ klasorune koyar, araclar.json'a ekler.
+   Istege bagli: --ad "Audi R8"  --donus 90  --oran 0.3  --trafik
+4) Oyunu ac, ARAC SEC'te arabayi gor. Ters bakiyorsa araclar.json'da "donus" degerini 0/90/180/-90 dene.
+5) VS Code'da Commit + Sync Changes.
+
+=== YENI OZELLIKLER ===
+- Gece/gunduz yumusak gecis (N tusu veya ay butonu), yildizlar, gunes, ay, bulutlar. Saat butonu: otomatik gun dongusu.
+- Tekerlekler hizla doner, on tekerlekler direksiyonla doner (tum GLB arabalarda otomatik bulunur).
+- Gaz/fren/viraj ile gövde egilir, hizla gorus acisi (FOV) acilir.
+- Carpisma: kivilcim, parca, duman, ekran sarsintisi, kirmizi flas, ses, telefonda titresim. Carptikca araba hasar alir, dumanlanir.
+- Ek sesler: ruzgar, yol, lastik cigligi, cimen kenari.
+- Telefon: tam ekran butonu, telefonu cevirerek direksiyon (butona 1. dokunus: ac, 2.: ters yon, 3.: kapat).
