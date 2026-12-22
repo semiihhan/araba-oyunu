@@ -1,0 +1,38 @@
+name: iOS IPA Olustur
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Projeyi indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Paketleri kur ve iOS guncelle
+        run: |
+          npm install
+          npx cap sync ios
+
+      - name: Uygulamayi derle (Xcode)
+        run: |
+          cd ios/App
+          xcodebuild -scheme App -configuration Release -destination "generic/platform=iOS" -archivePath App.xcarchive archive CODE_SIGNING_ALLOWED=NO
+
+      - name: IPA dosyasini paketle
+        run: |
+          mkdir -p Payload
+          cp -r ios/App/App.xcarchive/Products/Applications/App.app Payload/
+          zip -r ArabaOyunu.ipa Payload
+
+      - name: IPA dosyasini yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArabaOyunu-IPA
+          path: ArabaOyunu.ipa

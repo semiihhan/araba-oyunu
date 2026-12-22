@@ -1,0 +1,27 @@
+{
+  "name": "araba-oyunu",
+  "version": "1.0.0",
+  "description": "",
+  "main": "online.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/semiihhan/araba-oyunu.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/semiihhan/araba-oyunu/issues"
+  },
+  "homepage": "https://github.com/semiihhan/araba-oyunu#readme",
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
+  }
+}
