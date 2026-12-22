@@ -8,6 +8,7 @@ import draco3d from 'draco3dgltf';
 import sharp from 'sharp';
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 
+process.on('unhandledRejection', (e) => { console.log('HATA: ' + (e && e.message || e)); process.exit(1); });
 const kok = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const a = process.argv.slice(2);
 const girdi = a.find((x) => !x.startsWith('--') && !(a[a.indexOf(x) - 1] || '').startsWith('--') || a.indexOf(x) === 0);
@@ -75,7 +76,19 @@ console.log(`Kucultuldu: ${mb(girdi)} MB -> ${mb(dosya)} MB  (${dosya})`);
 
 // 5) araclar.json
 const jf = path.join(kok, 'araclar.json');
-let liste = fs.existsSync(jf) ? JSON.parse(fs.readFileSync(jf, 'utf8')) : [{ id: 'scirocco', ad: 'VW Scirocco', trafik: true }];
+let liste;
+if (fs.existsSync(jf)) {
+  const ham = fs.readFileSync(jf, 'utf8');
+  try { liste = JSON.parse(ham); }
+  catch (e) {
+    // sık yapılan hata: yeni araba satırı listenin dışına yazılmış. Onarmayı dene.
+    fs.writeFileSync(jf + '.bozuk-yedek', ham);
+    const onarim = ham.replace(/\}\s*\]\s*,\s*(\{[^\[\]]*\})\s*$/, '},\n$1\n]');
+    try { liste = JSON.parse(onarim); console.log('araclar.json bozuktu, otomatik onarildi (yedek: araclar.json.bozuk-yedek).'); }
+    catch (e2) { console.log('HATA: araclar.json bozuk ve onarilamadi: ' + e.message + '\nDosyayi VS Code\'da ac, kirmizi cizgili yeri duzelt. Model dosyasi yine de modeller/ icine yazildi.'); process.exit(1); }
+  }
+} else liste = [{ id: 'scirocco', ad: 'VW Scirocco', trafik: true }];
+liste.forEach((x) => { x.id = String(x.id).trim(); });
 const donusVar = opt('donus', null);
 const donus = donusVar !== null && donusVar !== true ? Number(donusVar) : (uzunEksen === 'X' ? -90 : 180);
 const kayit = { id, ad, dosya: 'modeller/' + id + '.glb', donus, trafik: !!opt('trafik', false) };

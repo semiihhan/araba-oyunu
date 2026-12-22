@@ -4748,7 +4748,7 @@ Vt(); AP.setAnimationLoop(FQ); for (let z of document.querySelectorAll(".tus")) 
         $('mpOynat').textContent = muzik.paused ? '▶' : '⏸'; $('mpOynat').classList.toggle('ac', !muzik.paused);
         $('mpKaris').classList.toggle('ac', karisik);
         $('mpSimdi').textContent = yerel ? '🎧 Seçilen dosya çalıyor' : (muzik.paused ? '⏸ ' : '🔊 ') + (liste[idx] ? liste[idx].ad : '');
-        $('mpIpucu').textContent = liste.length > 1 ? '' : 'Şarkı eklemek için mp3 dosyalarını oyunun yanındaki "muzik" klasörüne at, sonra MUZIK-GUNCELLE.bat dosyasını çalıştır.';
+        $('mpIpucu').textContent = liste.length > 1 ? '' : 'Klasördeki şarkı bulunamadı. mp3\'leri "muzik" klasörüne at, MUZIK-GUNCELLE.bat\'ı çalıştır, sonra muzik/liste.json dosyasıyla birlikte GitHub\'a gönder (Commit + Sync).';
       }
       function sec(i, cal) {
         idx = (i + liste.length) % liste.length; yerel = false; const s = liste[idx];
