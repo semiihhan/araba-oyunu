@@ -9,7 +9,9 @@ workflows:
     scripts:
       - name: Paketleri kur ve iOS guncelle
         script: |
+          rm -rf node_modules
           npm install
+          chmod +x node_modules/.bin/*
           npx cap sync ios
       - name: iOS uygulamasini derle (imzasiz)
         script: |
