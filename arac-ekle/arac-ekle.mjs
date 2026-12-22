@@ -89,6 +89,8 @@ if (fs.existsSync(jf)) {
   }
 } else liste = [{ id: 'scirocco', ad: 'VW Scirocco', trafik: true }];
 liste.forEach((x) => { x.id = String(x.id).trim(); });
+const eski = liste.find((x) => x.id !== id && (String(x.ad).toLowerCase() === String(ad).toLowerCase() || path.basename(x.dosya || '') === path.basename(girdi)));
+if (eski) { fs.renameSync(dosya, path.join(kok, 'modeller', eski.id + '.glb')); id = eski.id; dosya = path.join(kok, 'modeller', id + '.glb'); }
 const donusVar = opt('donus', null);
 const donus = donusVar !== null && donusVar !== true ? Number(donusVar) : (uzunEksen === 'X' ? -90 : 180);
 const kayit = { id, ad, dosya: 'modeller/' + id + '.glb', donus, trafik: !!opt('trafik', false) };

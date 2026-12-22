@@ -49,3 +49,7 @@ SUNUCU (Render): sunucu/server.js degisti, Render'a da yeniden yukle.
 - Muzikleri "muzik" klasorune at, MUZIK-GUNCELLE.bat calistir (liste.json yenilenir), Commit + Sync.
 - Oyunda sag ustteki 🎵 dugmesi: sarki listesi, oynat/duraklat, onceki/sonraki, karisik, ses.
 - Secilen sarki hatirlanir. Sarki bitince siradaki otomatik calar.
+
+=== AYNALAR VE IC KAMERA ===
+- Ustte dikiz aynasi; ic (direksiyon) kamerada sag ve sol yan ayna. Ac/kapat: ayna dugmesi ya da B tusu.
+- Modelinde ic mekan olmayan arabalar (orn. Civic) direksiyonu donen hazir kabini kullanir.
