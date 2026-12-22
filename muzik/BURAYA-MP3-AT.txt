@@ -1,0 +1,4 @@
+Muzik dosyalarini (mp3, ogg, wav, m4a) bu klasore at.
+Sonra ana klasordeki MUZIK-GUNCELLE.bat dosyasini calistir (liste.json yenilenir).
+Sonra VS Code'da Commit + Sync Changes yap.
+Not: GitHub tek dosya icin 100 MB siniri koyar; sarki basina 10 MB civari ideal.

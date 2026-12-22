@@ -44,3 +44,8 @@ SUNUCU (Render): sunucu/server.js degisti, Render'a da yeniden yukle.
 - Carpisma: kivilcim, parca, duman, ekran sarsintisi, kirmizi flas, ses, telefonda titresim. Carptikca araba hasar alir, dumanlanir.
 - Ek sesler: ruzgar, yol, lastik cigligi, cimen kenari.
 - Telefon: tam ekran butonu, telefonu cevirerek direksiyon (butona 1. dokunus: ac, 2.: ters yon, 3.: kapat).
+
+=== MUZIK ===
+- Muzikleri "muzik" klasorune at, MUZIK-GUNCELLE.bat calistir (liste.json yenilenir), Commit + Sync.
+- Oyunda sag ustteki 🎵 dugmesi: sarki listesi, oynat/duraklat, onceki/sonraki, karisik, ses.
+- Secilen sarki hatirlanir. Sarki bitince siradaki otomatik calar.

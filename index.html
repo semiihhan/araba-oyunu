@@ -4396,7 +4396,7 @@ const fx = {
     onceEz: false, onceZz: 0, hasar: 0, hGrup: null, hSon: -1, sars: 0, flash: 0, wreckX: 0, wreckZ: 0,
     oto: tT('otogun', '0') === '1', otoSayac: 0, spin: 0, hata: false, trafikGece: null, parlak: 0
 };
-window.__fx = fx;
+window.__fx = fx; fx.dbg = () => JSON.stringify({yd: YD.value, l: UQ.map(l => [l.matrixWorld.elements.slice(12,15), l.target.matrixWorld.elements.slice(12,15), l.penumbra, l.distance, l.decay, l.castShadow, l.position.toArray(), l.target.position.toArray(), l.parent === fv, l.angle, l.intensity]), rot: fv.rotation.toArray()});
 const fxKarisim = (a, b, t) => { const r = (a >> 16 & 255) + ((b >> 16 & 255) - (a >> 16 & 255)) * t, g = (a >> 8 & 255) + ((b >> 8 & 255) - (a >> 8 & 255)) * t, bl = (a & 255) + ((b & 255) - (a & 255)) * t; return (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(bl); };
 const fxHex = (n) => '#' + n.toString(16).padStart(6, '0');
 const fxSmooth = (x) => x * x * (3 - 2 * x);
@@ -4609,6 +4609,8 @@ function fxGuncelle() {
         const tt = simdi / 1000, hr = acik && !ez ? Math.min(Pv / 70, 1) : 0; kg.position.y = (Math.sin(tt * 24) * .6 + Math.sin(tt * 39) * .4) * .0035 * hr + (ez ? 0 : 0);
         if (kg.userData.tekerler && kg.userData.tekerler.length) { const R = kg.userData.tekerR; fx.spin -= (ez || !acik ? 0 : Pv * dt / R); for (const w of kg.userData.tekerler) { w.spin.rotation.x = fx.spin; w.dir.rotation.y = w.on ? -A * .3 * (1 - h * .6) : 0; } }
     }
+    // farlar yol virajını takip etsin (dünya viraj shader'ıyla büküldüğü için ışık hedefini de kaydır)
+    for (const l of UQ) { if (l.target.parent !== fv) fv.add(l.target); const d = 15; l.target.position.set(l.position.x * 1.25 + YD.value * d * d, 0, -d); l.target.updateMatrixWorld(); }
     if (Fz < (fx.sonFz || 0) - 5) { fx.hasar = 0; fx.wreckZ = 0; fx.wreckX = 0; }
     fx.sonFz = Fz;
     fx.prevPv = Pv; fx.kg = kg;
@@ -4704,6 +4706,83 @@ Vt(); AP.setAnimationLoop(FQ); for (let z of document.querySelectorAll(".tus")) 
       muzik.src = URL.createObjectURL(dosya);
       muzik.play().catch(() => { });
     });
+  </script>
+  <script>
+    // Müzik seçme paneli: muzik/ klasöründeki şarkıları listeler (muzik/liste.json veya klasör listesi)
+    (() => {
+      const KLASOR = 'muzik/', EXT = /\.(mp3|ogg|wav|m4a|aac|flac|opus)$/i;
+      const guzel = f => f.replace(EXT, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const kaydet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+      const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      let liste = [{ ad: 'Varsayılan müzik', src: 'muzik.mp3', varsayilan: true }], idx = 0, karisik = oku('muzikKarisik') === '1', yerel = false;
+      const st = document.createElement('style');
+      st.textContent = `
+#muzikPanel{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);font-family:sans-serif}
+#muzikPanel .kutu{width:min(560px,100%);max-height:78vh;display:flex;flex-direction:column;gap:10px;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:rgba(15,18,28,.96);color:#fff;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.5)}
+#muzikPanel h3{margin:0;font-size:16px;letter-spacing:2px;opacity:.85;display:flex;justify-content:space-between;align-items:center}
+#muzikPanel button{font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+#muzikPanel .sarki{text-align:left;width:100%;display:flex;gap:10px;align-items:center}
+#muzikPanel .sarki.aktif{background:#ffd400;color:#000;border-color:#ffd400;font-weight:bold}
+#muzikPanel .liste{display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:60px}
+#muzikPanel .kontrol{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#muzikPanel .kontrol button{min-width:48px;padding:8px 12px}
+#muzikPanel .kontrol button.ac{background:#ffd400;color:#000;border-color:#ffd400}
+#muzikPanel input[type=range]{flex:1;min-width:110px}
+#muzikPanel .ipucu{font-size:13px;opacity:.7;line-height:1.4}
+#muzikPanel .simdi{font-size:14px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`;
+      document.head.appendChild(st);
+      const p = document.createElement('div'); p.id = 'muzikPanel';
+      p.innerHTML = `<div class="kutu"><h3><span>🎵 MÜZİK SEÇ</span><button id="mpKapat" title="Kapat (Esc)">✕</button></h3>
+<div class="simdi" id="mpSimdi"></div>
+<div class="kontrol"><button id="mpOnce">⏮</button><button id="mpOynat">⏯</button><button id="mpSonra">⏭</button><button id="mpKaris" title="Karışık çal">🔀</button><input id="mpSes" type="range" min="0" max="1" step="0.05" title="Ses"></div>
+<div class="liste" id="mpListe"></div>
+<div class="kontrol"><button id="mpDosya">📂 Bilgisayardan / telefondan dosya seç</button></div>
+<div class="ipucu" id="mpIpucu"></div></div>`;
+      document.body.appendChild(p);
+      const $ = id => document.getElementById(id);
+      const url = s => s.varsayilan ? s.src : KLASOR + encodeURIComponent(s.src).replace(/%2F/g, '/');
+      function ciz() {
+        const l = $('mpListe'); l.textContent = '';
+        liste.forEach((s, i) => { const b = document.createElement('button'); b.className = 'sarki' + (i === idx && !yerel ? ' aktif' : ''); b.textContent = (i === idx && !yerel && !muzik.paused ? '🔊 ' : '🎵 ') + s.ad; b.addEventListener('click', () => sec(i, true)); l.appendChild(b); });
+        $('mpOynat').textContent = muzik.paused ? '▶' : '⏸'; $('mpOynat').classList.toggle('ac', !muzik.paused);
+        $('mpKaris').classList.toggle('ac', karisik);
+        $('mpSimdi').textContent = yerel ? '🎧 Seçilen dosya çalıyor' : (muzik.paused ? '⏸ ' : '🔊 ') + (liste[idx] ? liste[idx].ad : '');
+        $('mpIpucu').textContent = liste.length > 1 ? '' : 'Şarkı eklemek için mp3 dosyalarını oyunun yanındaki "muzik" klasörüne at, sonra MUZIK-GUNCELLE.bat dosyasını çalıştır.';
+      }
+      function sec(i, cal) {
+        idx = (i + liste.length) % liste.length; yerel = false; const s = liste[idx];
+        muzik.loop = liste.length === 1; muzik.src = url(s); kaydet('secilenMuzik', s.src);
+        if (cal) muzik.play().catch(() => { }); ciz();
+      }
+      const sonraki = d => { if (liste.length < 2) return; if (karisik && d > 0) { let r; do { r = Math.floor(Math.random() * liste.length); } while (r === idx); sec(r, true); } else sec(idx + d, true); };
+      $('mpOnce').addEventListener('click', () => sonraki(-1)); $('mpSonra').addEventListener('click', () => sonraki(1));
+      $('mpOynat').addEventListener('click', () => { if (muzik.paused) { if (!muzik.src) sec(idx, true); else muzik.play().catch(() => { }); } else muzik.pause(); setTimeout(ciz, 50); });
+      $('mpKaris').addEventListener('click', () => { karisik = !karisik; kaydet('muzikKarisik', karisik ? '1' : '0'); ciz(); });
+      $('mpSes').value = oku('muzikSes') ?? muzik.volume; muzik.volume = Number($('mpSes').value);
+      $('mpSes').addEventListener('input', e => { muzik.volume = Number(e.target.value); kaydet('muzikSes', e.target.value); });
+      $('mpDosya').addEventListener('click', () => $('muzikDosya').click());
+      $('muzikDosya').addEventListener('change', e => { if (e.target.files[0]) { yerel = true; muzik.loop = true; setTimeout(ciz, 100); } });
+      muzik.addEventListener('ended', () => { if (!muzik.loop) sonraki(1); });
+      for (const o of ['play', 'pause']) muzik.addEventListener(o, () => { if (p.style.display === 'flex') ciz(); });
+      const ac = () => { p.style.display = 'flex'; ciz(); }, kapat = () => { p.style.display = 'none'; };
+      $('mpKapat').addEventListener('click', kapat); p.addEventListener('pointerdown', e => { if (e.target === p) kapat(); });
+      addEventListener('keydown', e => { if (e.key === 'Escape') kapat(); });
+      // eski "dosya seç" davranışını panel açmaya çevir
+      const eski = $('muzikSec'), yeni = eski.cloneNode(true); eski.replaceWith(yeni);
+      yeni.title = 'Müzik seç'; yeni.addEventListener('click', e => { e.currentTarget.blur(); ac(); });
+      // liste yükle
+      (async () => {
+        let adlar = [];
+        try { const r = await fetch(KLASOR + 'liste.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); adlar = j.map(x => typeof x === 'string' ? x : x.dosya).filter(Boolean); } } catch (e) { }
+        if (!adlar.length) { try { const r = await fetch(KLASOR, { cache: 'no-store' }); if (r.ok && /html/.test(r.headers.get('content-type') || '')) { const h = await r.text(); adlar = [...h.matchAll(/href="([^"?#]+)"/g)].map(m => decodeURIComponent(m[1].split('/').pop())).filter(x => EXT.test(x)); } } catch (e) { } }
+        adlar = [...new Set(adlar)].filter(a => EXT.test(a));
+        for (const a of adlar) liste.push({ ad: guzel(a), src: a });
+        const k = oku('secilenMuzik'), i = liste.findIndex(s => s.src === k);
+        if (i > 0) { idx = i; muzik.loop = false; muzik.src = url(liste[i]); } else muzik.loop = liste.length === 1;
+        cizBekle();
+      })();
+      const cizBekle = () => { if (p.style.display === 'flex') ciz(); };
+    })();
   </script>
 </body>
 
