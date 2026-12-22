@@ -5,7 +5,8 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+        runs-on: macos-13
+
     steps:
       - name: Projeyi indir
         uses: actions/checkout@v4
