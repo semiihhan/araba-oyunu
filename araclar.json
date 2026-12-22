@@ -69,5 +69,6 @@
         0.54
       ]
     }
-  }
+  },  { "id": "civic", "ad": "Honda Civic", "dosya": "modeller/civic.glb" }
+
 ]
