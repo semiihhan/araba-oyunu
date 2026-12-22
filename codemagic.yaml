@@ -1,0 +1,32 @@
+workflows:
+  ios-capacitor-workflow:
+    name: iOS IPA Olustur
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      node: 20
+      xcode: latest
+    scripts:
+      - name: Paketleri kur ve iOS guncelle
+        script: |
+          npm install
+          npx cap sync ios
+      - name: iOS uygulamasini derle (imzasiz)
+        script: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: IPA dosyasi olustur
+        script: |
+          mkdir -p Payload
+          cp -r ios/App/build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r ArabaOyunu.ipa Payload
+    artifacts:
+      - ArabaOyunu.ipa
