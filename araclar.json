@@ -69,5 +69,30 @@
         0.54
       ]
     }
-  }
+  },
+  {
+    "id": "911", 
+    "ad": "Porsche 911",
+     "dosya": "modeller/911.glb",
+    "trafik": true,
+    "kokpit": {
+      "x": -0.36,
+      "y": 0.92,
+      "z": 0.2
+    },
+    "direksiyonKure": {
+      "x": -0.36,
+      "y": 0.71,
+      "z": -0.3,
+      "r": 0.23
+    },
+    "direksiyon": {
+      "eksen": [
+        0,
+        0.45,
+        0.9
+      ]
+    }
+  } 
+
 ]
