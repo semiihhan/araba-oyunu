@@ -7,7 +7,7 @@
   {
     "id": "ferrari",
     "ad": "Ferrari F430",
-    "dosya": "modeller/ferrari.glb",
+    "dosya": "modeller/ferrari.glb", "trafikDosya": "modeller/ferrari-trafik.glb",
     "profil": "f430",
     "trafik": true,
     "kokpit": {
@@ -32,7 +32,7 @@
   {
     "id": "amg",
     "ad": "Mercedes AMG GT",
-    "dosya": "modeller/amg.glb",
+    "dosya": "modeller/amg.glb", "trafikDosya": "modeller/amg-trafik.glb",
     "trafik": true,
     "direksiyon": {
       "ad": "steering wheel"
@@ -48,7 +48,7 @@
   {
     "id": "audi",
     "ad": "Audi RS8",
-    "dosya": "modeller/audi.glb",
+    "dosya": "modeller/audi.glb", "trafikDosya": "modeller/audi-trafik.glb",
     "donus": -90,
     "trafik": true,
     "kokpit": {
@@ -73,7 +73,7 @@
   {
     "id": "civic",
     "ad": "Honda Civic",
-    "dosya": "modeller/civic.glb",
+    "dosya": "modeller/civic.glb", "trafikDosya": "modeller/civic-trafik.glb",
     "donus": 180,
     "trafik": true
   }

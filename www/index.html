@@ -3893,7 +3893,7 @@ void main() {
 
           jP.ArrowUp ? Pv += 20 * z : jP.ArrowDown ? Pv -= 40 * z : Pv -= 6 * z, Pv = DP.clamp(Pv, 0, 70); let A = (jP.ArrowRight ? 1 : 0) - (jP.ArrowLeft ? 1 : 0); if (zT -= z, zT <= 0) { zT = DP.randFloat(4, 8); let T = [-1, 0, 1].map(t => t * qQ).filter(t => t !== PT); PT = T[Math.floor(Math.random() * T.length)] } YD.value += (PT - YD.value) * Math.min(z * (Pv / 50), 1); let v = YD.value * Pv * Pv * hQ, P = (A * Math.min(Pv, 12) - v + Xz) * z; Xz *= Math.max(0, 1 - 6 * z), Zz -= z; let D = Math.abs(kP) < rP / 2 - 6, j = D ? 5.9 : 15, e = fv.position.x + P; Math.abs(e) > j && (e = Math.sign(e) * j, Zz <= 0 && (Xz = -Math.sign(e) * 6, Pv *= .9, Zz = .3)), fv.position.x = e, Math.abs(e) > 7.4 && !D && (Pv = Math.max(Pv - 16 * z, 0)), fv.rotation.y = -A * .12 * Math.min(Pv / 12, 1) + Xz * .04; for (let T of yP) T.position.z += Pv * z, T.position.z > 20 && (T.position.z -= 200); if (kP += Pv * z, kP > rP / 2 + 40 && (kP -= KQ), Zz <= 0 && Math.abs(fv.position.x) > 6) for (let T of yP) { let t = T.userData.carpR; if (!t || !T.visible) continue; let C = fv.position.x, w = DP.clamp(T.position.x, C - 1, C + 1), s = DP.clamp(T.position.z, -2.1, 2.1), I = T.position.x - w, o = T.position.z - s; if (I * I + o * o < t * t) { let n = Math.sign(C - T.position.x) || 1; fv.position.x = T.position.x + n * (t + 1.05), Xz = n * 9, Pv *= T.position.z < -1 ? .5 : .8, Zz = .35, Xt("\xC7arpt\u0131n, sekti!"); break } } bv.position.z = kP; for (let T of yP) T.userData.dekor && (T.visible = Math.abs(T.position.z - kP) > rP / 2 + 10); for (let T of Tz) { let t = T.userData; for (let I of Tz) { let o = T.position.z - I.position.z; I !== T && I.userData.hedefX === t.hedefX && o > 0 && o < 8 && (t.hiz = Math.min(t.hiz, I.userData.hiz)) } T.position.z += (Pv - t.hiz) * z; let C = T.position.x !== t.hedefX; if (t.niyetX !== null) { if (t.sinyalSure -= z, t.sinyalSure <= 0) { let I = t.niyetX; t.niyetX = null, T.position.z + Math.max(Pv - t.hiz, 0) * .8 < -18 && lt(T, I, T.position.z) && (t.hedefX = I) } } else if (!C && (t.sure -= z, t.sure <= 0)) { t.sure = DP.randFloat(...lQ); let I = Tz.some(n => n !== T && n.userData.niyetX !== null), o = T.position.z + Math.max(Pv - t.hiz, 0) * (Et + .8); if (!I && o < -20 && Math.random() < HQ) { let n = dt.filter(Q => Math.abs(Q - t.hedefX) === 4.5), i = n[Math.floor(Math.random() * n.length)]; lt(T, i, T.position.z) && (t.niyetX = i, t.sinyalSure = Et) } } GQ(T); let w = t.hedefX - T.position.x, s = EQ * z; Math.abs(w) <= s ? (T.position.x = t.hedefX, T.rotation.y = 0) : (T.position.x += Math.sign(w) * s, T.rotation.y = -Math.sign(w) * .08); { let I = Math.abs(T.position.x - fv.position.x), o = T.position.z - fv.position.z; Math.abs(o) < 4.6 ? t.minDx = Math.min(t.minDx ?? 99, I) : t.minDx != null && (o > 0 && t.minDx > Mt[0] && t.minDx < Mt[1] && pQ(), t.minDx = null) } if (T.position.z > 45 && Zt(T, T.position.z - 185), T.position.z < -200 && (T.position.z = -200), Math.abs(T.position.x - fv.position.x) < 2 && Math.abs(T.position.z - fv.position.z) < 4) { ez = !0; let I = Math.floor(Fz), o = I > mD; o && (mD = I, CT("rekor", mD)), document.getElementById("sonuc").textContent = "\xC7arpt\u0131n! Skor: " + I + (o ? "  \u{1F3C6} Yeni rekor!" : "  En iyi: " + mD), document.getElementById("bitti").style.display = "flex" } } Rz > 0 && (Rz -= z, Rz <= 0 && (cP = 1)), Fz += Pv * z * cP, document.getElementById("hud").textContent = "H\u0131z: " + Math.round(Pv * 3.6) + " km/s   Skor: " + Math.floor(Fz) + (cP > 1 ? "   \u26A1 x" + cP + " (" + Math.ceil(Rz) + " sn)" : "") + `
 En iyi: `+ Math.max(mD, Math.floor(Fz))
-        } YQ(), VQ(), LQ(z),hayaletleriGuncelle(), AP.render(av, Dz), window.__ayna && window.__ayna()
+        } YQ(), VQ(), LQ(z),hayaletleriGuncelle(), Tz.forEach(t => t.visible = t.position.z < 16 && t.position.z > -250), AP.render(av, Dz), window.__ayna && window.__ayna()
 }Online.sunucu = 'wss://araba-oyunu-mema.onrender.com'; Online.kaynak = () => ({ x: fv.position.x, v: Pv, s: Fz, olu: ez }); Online.onBasla = () => Vt();
 
 // ===== Araç sistemi: seçim ekranı + GLB yükleme + online rakip arabaları =====
@@ -4191,6 +4191,15 @@ function aracYukle(id) {
     return aracOnbellek.get(id);
 }
 
+// Trafikte hafif kopya kullanılır (araclar.json: "trafikDosya"). Yoksa ya da yüklenemezse asıl model.
+function trafikModeliYukle(id) {
+    const t = aracTanim(id);
+    if (!t || !t.trafikDosya) return aracYukle(id);
+    const anahtar = 'trafik:' + id;
+    if (!aracOnbellek.has(anahtar)) aracOnbellek.set(anahtar, glbYukle({ ...t, dosya: t.trafikDosya, direksiyon: null, direksiyonKure: null, kokpit: null }).catch(() => aracYukle(id)));
+    return aracOnbellek.get(anahtar);
+}
+
 // ---- Seçili araba ----
 let seciliId = 'scirocco', seciliBoya = [], seciliToken = 0;
 const secimRenk = () => { const b = document.querySelector('#panel button.secili'); return b ? b.dataset.renk : ''; };
@@ -4361,7 +4370,9 @@ function trafikUygula(z, r, renk) {
     const kopya = r.grup.clone();
     kopya.traverse((o) => {
         if (!o.material || Array.isArray(o.material)) return;
-        const m = o.material.clone();
+        const onbellek = r.renkler || (r.renkler = new Map()), anahtar = o.material.uuid + renk;
+        let m = onbellek.get(anahtar);
+        if (!m) { m = o.material.clone(); onbellek.set(anahtar, m); }
         m.onBeforeCompile = _9;
         if (m.userData && m.userData.boya) m.color.set(renk);
         o.material = m;
@@ -4387,7 +4398,7 @@ window.trafikYenile = (z) => {
     const m = modeller[Math.floor(Math.random() * modeller.length)];
     const renk = TRAFIK_RENK[Math.floor(Math.random() * TRAFIK_RENK.length)];
     const token = (z.userData.trafikToken = (z.userData.trafikToken || 0) + 1);
-    aracYukle(m.id).then((r) => { if (z.userData.trafikToken === token) trafikUygula(z, r, renk); }).catch(() => { });
+    trafikModeliYukle(m.id).then((r) => { if (z.userData.trafikToken === token) trafikUygula(z, r, renk); }).catch(() => { });
 };
 
 // =====================================================================
@@ -4698,7 +4709,8 @@ function fxGuncelle() {
             if (!ayna.acik || window.__secim || ez || !cdnThree) return;
             if (!ayna.hazir) kur();
             const w = innerWidth, h = innerHeight, ic = TT[Wz] === 'Direksiyon';
-            if (ayna.kare++ % 2 === 0) { // performans: ayna görüntüsü iki karede bir yenilenir
+            if (ayna.kare++ % 3 === 0) { // performans: ayna görüntüsü üç karede bir yenilenir
+                for (const t of Tz) t.visible = t.position.z > -4;
                 const c = ayna.cam, x = fv.position.x;
                 c.position.set(x, 1.45, 2.4); c.lookAt(x, .9, 30); c.updateMatrixWorld();
                 const kaydir = [];
