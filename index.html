@@ -4738,6 +4738,90 @@ function fxGuncelle() {
     };
 }
 
+// ===== Prosedürel modeller: dağlar, sokak lambaları, rüzgar türbinleri, saman balyaları =====
+{
+    // Yol virajıyla birlikte bükülsün diye her parçaya aynı shader yaması uygulanır
+    const parca = (geo, mat, ebeveyn) => {
+        const m = new JA(geo, mat);
+        mat.onBeforeCompile = _9; m.frustumCulled = false; m.castShadow = true;
+        ebeveyn.add(m); return m;
+    };
+    const dekorEkle = (g, x, z) => { g.position.set(x, 0, z); g.userData.dekor = true; av.add(g); yP.push(g); };
+    const gece = () => Math.max(0, ((window.__fx ? window.__fx.gece : 0) - .3) / .7);
+
+    // ---- sokak lambaları ----
+    const direkMat = new VA({ color: 0x555b63, roughness: .5, metalness: .6 });
+    const ampulMat = new VA({ color: 0xfff1c2, emissive: 0xffc966, emissiveIntensity: 0 });
+    const direkGeo = hD([
+        new _v(.09, .14, 6, 8).translate(0, 3, 0),
+        new FA(1.6, .09, .09).translate(-.75, 5.95, 0),
+        new FA(.6, .18, .34).translate(-1.55, 5.9, 0)
+    ]);
+    const ampulGeo = new FA(.56, .22, .4).translate(-1.55, 5.72, 0);
+    for (let i = 0; i < 8; i++) {
+        const taraf = i % 2 ? 1 : -1, g = new pv();
+        parca(direkGeo, direkMat, g);
+        const a = parca(ampulGeo, ampulMat, g);
+        a.onBeforeRender = () => { ampulMat.emissiveIntensity = 2.5 * gece(); };
+        g.rotation.y = taraf > 0 ? 0 : Math.PI;
+        dekorEkle(g, taraf * 7.7, 12 - i * 25);
+    }
+
+    // ---- rüzgar türbinleri ----
+    const beyaz = new VA({ color: 0xe9edf0, roughness: .6 });
+    const kuleGeo = hD([
+        new _v(.35, .9, 24, 10).translate(0, 12, 0),
+        new FA(1, 1, 2.2).translate(0, 24.2, 0)
+    ]);
+    const kanat = () => new Jz(.45, 9, 6).scale(1, 1, .25).translate(0, 4.5, 0);
+    const rotorGeo = hD([0, 1, 2].map((i) => kanat().rotateZ(i * Math.PI * 2 / 3)));
+    for (let i = 0; i < 4; i++) {
+        const taraf = i % 2 ? 1 : -1, g = new pv(), faz = Math.random() * 6.28;
+        parca(kuleGeo, beyaz, g);
+        const r = parca(rotorGeo, beyaz, g);
+        r.position.set(0, 24.2, 1.25);
+        r.onBeforeRender = () => { r.rotation.z = faz + performance.now() * .0012; };
+        g.scale.setScalar(2);
+        dekorEkle(g, taraf * (64 + Math.random() * 20), -i * 50 - 10);
+    }
+
+    // ---- saman balyaları ----
+    const saman = new VA({ color: 0xd9b24c, roughness: 1 });
+    const balyaGeo = new _v(.65, .65, 1.1, 14).rotateZ(Math.PI / 2).translate(0, .65, 0);
+    for (let i = 0; i < 14; i++) {
+        const taraf = Math.random() < .5 ? -1 : 1, g = new pv();
+        parca(balyaGeo, saman, g);
+        g.rotation.y = Math.random() * Math.PI;
+        g.userData.carpR = .8;
+        dekorEkle(g, taraf * (12.5 + Math.random() * 7), 20 - i * (200 / 14));
+    }
+
+    // ---- uzak dağlar: rastgele tepe çizgisi, karlı zirveler ----
+    const sirt = (uzaklik, yukseklik, renkHex) => {
+        const N = 160, W = 1100, poz = [], renk = [], f1 = Math.random() * 9, f2 = Math.random() * 9;
+        const h = [];
+        for (let i = 0; i <= N; i++) {
+            const t = i / N * 22;
+            h.push(yukseklik * (.35 + .35 * Math.abs(Math.sin(t * .7 + f1)) + .2 * Math.abs(Math.sin(t * 1.9 + f2)) + .1 * Math.random()));
+        }
+        const ana = new hA(renkHex), kar = new hA(0xf4f8ff), sinir = yukseklik * .66;
+        const nokta = (x, y, c) => { poz.push(x, y, 0); renk.push(c.r, c.g, c.b); };
+        const dortgen = (x0, x1, a0, a1, b0, b1, c) => { nokta(x0, a0, c); nokta(x1, a1, c); nokta(x1, b1, c); nokta(x0, a0, c); nokta(x1, b1, c); nokta(x0, b0, c); };
+        for (let i = 0; i < N; i++) {
+            const x0 = -W / 2 + i * W / N, x1 = x0 + W / N;
+            const k0 = Math.min(h[i], sinir), k1 = Math.min(h[i + 1], sinir);
+            dortgen(x0, x1, -5, -5, k0, k1, ana);
+            dortgen(x0, x1, k0, k1, h[i], h[i + 1], kar);
+        }
+        const geo = new ov(); geo.setAttribute('position', new vv(poz, 3)); geo.setAttribute('color', new vv(renk, 3));
+        const mat = new Mj({ vertexColors: true, fog: false, side: qv });
+        const m = new JA(geo, mat); m.position.z = -uzaklik; m.frustumCulled = false; av.add(m);
+        m.onBeforeRender = () => mat.color.setScalar(1 - .85 * gece());
+    };
+    sirt(440, 70, 0x8fa9c4);
+    sirt(410, 42, 0x6f8f8a);
+}
+
 Vt(); AP.setAnimationLoop(FQ); for (let z of document.querySelectorAll(".tus")) { let A = v => { z.classList.toggle("basili", v), dispatchEvent(new KeyboardEvent(v ? "keydown" : "keyup", { key: z.dataset.tus })) }; z.addEventListener("pointerdown", v => { v.preventDefault(), z.setPointerCapture(v.pointerId), A(!0) }); for (let v of ["pointerup", "pointercancel", "lostpointercapture"]) z.addEventListener(v, () => A(!1)); z.addEventListener("contextmenu", v => v.preventDefault()) } addEventListener("touchend", () => zC());
     })();
     /*! Bundled license information:
