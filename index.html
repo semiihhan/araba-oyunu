@@ -4787,7 +4787,7 @@ function fxGuncelle() {
 
     // ---- saman balyaları ----
     const saman = new VA({ color: 0xd9b24c, roughness: 1 });
-    const balyaGeo = new _v(.65, .65, 1.1, 14).rotateZ(Math.PI / 2).translate(0, .65, 0);
+    const balyaGeo = new _v(.65, .65, 1.1, 14).rotateZ(Math.PI / 2).translate(0, .7, 0);
     for (let i = 0; i < 14; i++) {
         const taraf = Math.random() < .5 ? -1 : 1, g = new pv();
         parca(balyaGeo, saman, g);
@@ -4820,6 +4820,65 @@ function fxGuncelle() {
     };
     sirt(440, 70, 0x8fa9c4);
     sirt(410, 42, 0x6f8f8a);
+}
+
+// ===== Displacement mapping: çimlik arazi yükseklik haritasıyla kabartılır =====
+{
+    // tekrarlanabilir (dikişsiz) gürültüden yükseklik haritası
+    const B = 256, tuval = document.createElement('canvas'); tuval.width = tuval.height = B;
+    const ctx = tuval.getContext('2d'), img = ctx.createImageData(B, B);
+    const izgara = [4, 8, 16, 32].map((n) => ({ n, v: Array.from({ length: n * n }, Math.random) }));
+    const yumusat = (t) => t * t * (3 - 2 * t);
+    for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) {
+        let h = 0, agirlik = .55;
+        for (const { n, v } of izgara) {
+            const fx0 = x / B * n, fy0 = y / B * n, ix = Math.floor(fx0), iy = Math.floor(fy0);
+            const tx = yumusat(fx0 - ix), ty = yumusat(fy0 - iy);
+            const al = (a, b) => v[(b % n) * n + (a % n)];
+            h += agirlik * ((al(ix, iy) * (1 - tx) + al(ix + 1, iy) * tx) * (1 - ty) + (al(ix, iy + 1) * (1 - tx) + al(ix + 1, iy + 1) * tx) * ty);
+            agirlik *= .5;
+        }
+        const i = (y * B + x) * 4;
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = Math.min(255, h * 255);
+        img.data[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    const harita = new aP(tuval); harita.wrapS = harita.wrapT = zP;
+
+    const u = { yukHarita: { value: harita }, yol: { value: 0 }, kopru: { value: 0 } };
+    const cim = $4.material.map.clone(); cim.repeat.set(24, 260 / 400 * 52); cim.needsUpdate = true;
+    const mat = new VA({ map: cim, roughness: 1 });
+    mat.onBeforeCompile = (s) => {
+        _9(s); // yol virajı
+        Object.assign(s.uniforms, u);
+        s.vertexShader = `uniform sampler2D yukHarita; uniform float yol; uniform float kopru;
+float arazi(vec2 p) {
+    float wz = -100.0 - p.y;
+    float n = texture2D(yukHarita, vec2(p.x, wz - yol) / 64.0).r;
+    float ax = abs(p.x);
+    float h = smoothstep(7.5, 11.0, ax) * max(n - 0.32, 0.0) * 2.6 + smoothstep(46.0, 80.0, ax) * n * n * 14.0;
+    float koprude = 1.0 - smoothstep(${(rP / 2 + 6).toFixed(1)}, ${(rP / 2 + 18).toFixed(1)}, abs(wz - kopru));
+    return mix(h, -0.15, koprude);
+}
+` + s.vertexShader
+            .replace('#include <beginnormal_vertex>', `float e = 1.2;
+    vec3 objectNormal = normalize(vec3(
+        arazi(position.xy - vec2(e, 0.0)) - arazi(position.xy + vec2(e, 0.0)),
+        arazi(position.xy - vec2(0.0, e)) - arazi(position.xy + vec2(0.0, e)),
+        2.0 * e));`)
+            .replace('#include <begin_vertex>', `vec3 transformed = vec3(position.xy, arazi(position.xy));`);
+    };
+    const arazi = new JA(new uD(180, 260, 150, 200), mat);
+    arazi.rotation.x = -Math.PI / 2; arazi.position.set(0, -.09, -100);
+    arazi.receiveShadow = true; arazi.frustumCulled = false;
+    let onceki = kP, mesafe = 0;
+    arazi.onBeforeRender = () => {
+        let d = kP - onceki; if (d < 0) d += KQ; onceki = kP;
+        mesafe += d;
+        u.yol.value = mesafe % 64; u.kopru.value = kP;
+        cim.offset.y = (mesafe * 52 / 400) % 1;
+    };
+    av.add(arazi);
 }
 
 Vt(); AP.setAnimationLoop(FQ); for (let z of document.querySelectorAll(".tus")) { let A = v => { z.classList.toggle("basili", v), dispatchEvent(new KeyboardEvent(v ? "keydown" : "keyup", { key: z.dataset.tus })) }; z.addEventListener("pointerdown", v => { v.preventDefault(), z.setPointerCapture(v.pointerId), A(!0) }); for (let v of ["pointerup", "pointercancel", "lostpointercapture"]) z.addEventListener(v, () => A(!1)); z.addEventListener("contextmenu", v => v.preventDefault()) } addEventListener("touchend", () => zC());
