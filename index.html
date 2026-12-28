@@ -4762,7 +4762,7 @@ function fxGuncelle() {
         const taraf = i % 2 ? 1 : -1, g = new pv();
         parca(direkGeo, direkMat, g);
         const a = parca(ampulGeo, ampulMat, g);
-        a.onBeforeRender = () => { ampulMat.emissiveIntensity = 2.5 * gece(); };
+        a.userData.gecelik = 2.5;
         g.rotation.y = taraf > 0 ? 0 : Math.PI;
         dekorEkle(g, taraf * 7.7, 12 - i * 25);
     }
@@ -4880,6 +4880,146 @@ float arazi(vec2 p) {
     };
     av.add(arazi);
 }
+
+// ===== Eskişehir uyarlaması: Odunpazarı evleri, tramvay, Masal Şatosu, tabelalar =====
+const eskTramvaylar = [];
+{
+    const boya = (geo, renk) => tQ(geo, renk);
+    const kutu = (w, h, d, x, y, z, renk) => boya(new FA(w, h, d).translate(x, y, z), renk);
+    const govdeMat = new VA({ vertexColors: true, roughness: .85 });
+    const camMat = new VA({ color: 0x2b3f52, emissive: 0xffd27a, emissiveIntensity: 0, roughness: .3 });
+    const ekle = (geo, mat, g) => { const m = new JA(geo, mat); mat.onBeforeCompile = _9; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); return m; };
+    const dekor = (g, x, z) => { g.position.set(x, 0, z); g.userData.dekor = true; av.add(g); yP.push(g); };
+    const kaldir = (g) => { av.remove(g); yP.splice(yP.indexOf(g), 1); };
+
+    // eski kırmızı çatılı evlerin yerine Odunpazarı evleri gelecek
+    for (const g of yP.filter((o) => o.children.some((c) => c.material === gQ))) kaldir(g);
+
+    // ---- Odunpazarı evi: ön yüz +Z'ye bakar ----
+    const ahsap = 0x5a3a22;
+    const govdeler = [0xd89b35, 0x3f78a8, 0xb4503c, 0xeee6d2, 0x6f9460, 0xc9788a].map((renk) => {
+        const p = [
+            kutu(7, 3.2, 6, 0, 1.6, 0, renk),
+            kutu(7.3, .25, 6.3, 0, 3.3, 0, ahsap),
+            kutu(7.2, 2.9, 6.2, 0, 4.85, 0, renk),
+            kutu(3, 2.9, 1.1, 0, 4.85, 3.5, renk),          // cumba
+            kutu(3.2, .22, 1.3, 0, 3.35, 3.5, ahsap),
+            kutu(.12, 1.3, .12, -1.3, 2.75, 3.75, ahsap), kutu(.12, 1.3, .12, 1.3, 2.75, 3.75, ahsap),
+            kutu(1.4, 2.3, .12, 0, 1.15, 3.02, ahsap),       // kapı
+            boya(new Jz(1, 2.1, 4, 1, false).rotateY(Math.PI / 4).scale(5.8, 1, 5.1).translate(0, 7.35, .1), 0xa6432c)
+        ];
+        for (const x of [-3.55, 3.55]) p.push(kutu(.18, 6.3, .18, x, 3.15, 3.05, ahsap));
+        for (const [x, y, z] of [[-2.4, 1.7, 3.02], [2.4, 1.7, 3.02], [-2.5, 4.9, 3.12], [2.5, 4.9, 3.12], [-.7, 4.9, 4.06], [.7, 4.9, 4.06]])
+            p.push(kutu(1.15, 1.65, .06, x, y, z, 0xf7f3e8));
+        return hD(p);
+    });
+    const camGeo = hD([[-2.4, 1.7, 3.07], [2.4, 1.7, 3.07], [-2.5, 4.9, 3.17], [2.5, 4.9, 3.17], [-.7, 4.9, 4.11], [.7, 4.9, 4.11]]
+        .map(([x, y, z]) => new FA(.9, 1.4, .05).translate(x, y, z)));
+    for (const taraf of [-1, 1]) for (let i = 0; i < 16; i++) {
+        const g = new pv();
+        ekle(govdeler[(i * 5 + (taraf > 0 ? 2 : 0)) % govdeler.length], govdeMat, g);
+        ekle(camGeo, camMat, g).userData.gecelik = 1.1;
+        g.rotation.y = -taraf * Math.PI / 2;
+        dekor(g, taraf * (25 + Math.random() * 1.5), 20 - i * 12.5);
+    }
+
+    // ---- Masal Şatosu (Sazova Parkı) ----
+    for (const o of yP.filter((o) => o.position.x > 28 && o.position.x < 60 && o.position.z < -55 && o.position.z > -105 && o.userData.dekor)) kaldir(o);
+    const sato = [kutu(10, 9, 14, 0, 4.5, 0, 0xe9dfc8)];
+    const kule = (x, z, r, h, renk) => sato.push(
+        boya(new _v(r, r * 1.1, h, 14).translate(x, h / 2, z), 0xf2e9d3),
+        boya(new Jz(r * 1.35, r * 3.4, 14).translate(x, h + r * 1.7, z), renk));
+    kule(-5, -7, 1.7, 15, 0x2f6db5); kule(-5, 7, 1.7, 13, 0xb23a48); kule(5, -7, 1.5, 12, 0x3d8b5a);
+    kule(5, 7, 1.5, 16, 0x7a4ea3); kule(0, 0, 2.2, 21, 0xd9772f); kule(-4, 0, .9, 17, 0x2f8f94);
+    const sg = new pv(); ekle(hD(sato), govdeMat, sg); dekor(sg, 40, -80);
+
+    // ---- tabelalar ----
+    const direk = new VA({ color: 0x6b7280, roughness: .5, metalness: .5 });
+    ['ESKİŞEHİR', 'ODUNPAZARI', 'PORSUK', 'SAZOVA'].forEach((yazi, i) => {
+        const t = document.createElement('canvas'); t.width = 512; t.height = 160;
+        const c = t.getContext('2d'); c.fillStyle = '#1456a8'; c.fillRect(0, 0, 512, 160);
+        c.strokeStyle = '#fff'; c.lineWidth = 8; c.strokeRect(10, 10, 492, 140);
+        c.fillStyle = '#fff'; c.font = 'bold 68px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(yazi, 256, 84);
+        const tex = new aP(t); tex.colorSpace = Dv; tex.anisotropy = 4;
+        const g = new pv();
+        ekle(new FA(4.2, 1.3, .1).translate(0, 3.5, 0), new VA({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .25 }), g);
+        ekle(new FA(.14, 3, .14).translate(-1.5, 1.5, 0), direk, g);
+        ekle(new FA(.14, 3, .14).translate(1.5, 1.5, 0), direk, g);
+        dekor(g, 9.8, -18 - i * 50);
+    });
+
+    // ---- tramvay: sol tarafta ray üzerinde ----
+    const rayMat = new VA({ color: 0x777d85, metalness: .7, roughness: .4 });
+    for (const x of [-22.2, -20.8]) AD(.14, .1, 400, 0x777d85, x, -.02, -150);
+    const vagon = [];
+    for (const z of [-5.6, 0, 5.6]) {
+        vagon.push(kutu(2.3, 1.1, 5.3, 0, .95, z, 0xc8202f), kutu(2.3, 1.15, 5.3, 0, 2.08, z, 0x223344),
+            kutu(2.36, .5, 5.36, 0, 2.9, z, 0xf1f1ee), kutu(1.8, .3, 4.6, 0, .3, z, 0x222222));
+        for (const dz of [-2.6, -.9, .9, 2.6]) vagon.push(kutu(2.34, 1.15, .18, 0, 2.08, z + dz, 0xc8202f));
+    }
+    vagon.push(kutu(.1, 1, .1, 0, 3.6, 0, 0x222222), kutu(1.6, .08, .1, 0, 4.1, 0, 0x222222));
+    const vagonGeo = hD(vagon);
+    for (let i = 0; i < 2; i++) {
+        const g = new pv(); ekle(vagonGeo, govdeMat, g);
+        dekor(g, -21.5, -50 - i * 100);
+        eskTramvaylar.push(g);
+    }
+}
+
+// ===== Instancing: aynı model + malzemeyi paylaşan kopyalar tek çizim çağrısında =====
+function eskInstancingKur(T) {
+    // yol virajı shader'ı, instanceMatrix'i de hesaba katacak şekilde
+    const viraj = (s) => {
+        s.uniforms.viraj = YD;
+        s.vertexShader = 'uniform float viraj;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+    vec4 dunya = vec4(transformed, 1.0);
+    #ifdef USE_INSTANCING
+    dunya = instanceMatrix * dunya;
+    #endif
+    dunya = modelMatrix * dunya;
+    float ileri = max(-dunya.z, 0.0);
+    dunya.x += viraj * ileri * ileri;
+    mvPosition = viewMatrix * dunya;
+    gl_Position = projectionMatrix * mvPosition;`);
+    };
+    const kumeler = new Map();
+    for (const kok of yP) kok.traverse((m) => {
+        if (!m.isMesh || Array.isArray(m.material) || Object.prototype.hasOwnProperty.call(m, 'onBeforeRender')) return;
+        const anahtar = m.geometry.uuid + m.material.uuid;
+        if (!kumeler.has(anahtar)) kumeler.set(anahtar, []);
+        kumeler.get(anahtar).push({ m, kok });
+    });
+    const liste = [], gizli = new Set(), yok = new T.Matrix4().makeScale(0, 0, 0), gecelik = new Map();
+    for (const uyeler of kumeler.values()) {
+        if (uyeler.length < 4) continue;
+        const { m } = uyeler[0], mat = m.material;
+        mat.onBeforeCompile = viraj; mat.needsUpdate = true;
+        if (m.userData.gecelik) gecelik.set(mat, m.userData.gecelik);
+        const im = new T.InstancedMesh(m.geometry, mat, uyeler.length);
+        im.castShadow = m.castShadow; im.receiveShadow = m.receiveShadow; im.frustumCulled = false;
+        im.instanceMatrix.setUsage(35048); // sık güncellenen veri
+        for (const u of uyeler) { u.m.layers.disableAll(); gizli.add(u.kok); }
+        av.add(im); liste.push({ im, uyeler });
+    }
+    // asıl nesneler oyun mantığı (hareket, çarpışma) için yerinde kalır, yalnızca çizilmez
+    let onceki = performance.now();
+    av.onBeforeRender = () => {
+        const simdi = performance.now(), dt = Math.min((simdi - onceki) / 1000, .05); onceki = simdi;
+        if (!ez && !window.__secim) for (const t of eskTramvaylar) {
+            t.position.z -= 8 * dt;                    // yol kaymasının üstüne tramvayın kendi hızı
+            if (t.position.z < -180) t.position.z += 200;
+        }
+        for (const kok of gizli) kok.updateMatrixWorld(true);
+        for (const { im, uyeler } of liste) {
+            uyeler.forEach((u, i) => im.setMatrixAt(i, u.kok.visible ? u.m.matrixWorld : yok));
+            im.instanceMatrix.needsUpdate = true;
+        }
+        const g = Math.max(0, ((window.__fx ? window.__fx.gece : 0) - .3) / .7);
+        for (const [mat, s] of gecelik) mat.emissiveIntensity = s * g;
+    };
+    console.info('instancing: ' + liste.reduce((a, l) => a + l.uyeler.length, 0) + ' nesne, ' + liste.length + ' grup');
+}
+hazirla().then(() => eskInstancingKur(cdnThree)).catch((e) => console.warn('instancing kurulamadı', e));
 
 Vt(); AP.setAnimationLoop(FQ); for (let z of document.querySelectorAll(".tus")) { let A = v => { z.classList.toggle("basili", v), dispatchEvent(new KeyboardEvent(v ? "keydown" : "keyup", { key: z.dataset.tus })) }; z.addEventListener("pointerdown", v => { v.preventDefault(), z.setPointerCapture(v.pointerId), A(!0) }); for (let v of ["pointerup", "pointercancel", "lostpointercapture"]) z.addEventListener(v, () => A(!1)); z.addEventListener("contextmenu", v => v.preventDefault()) } addEventListener("touchend", () => zC());
     })();
